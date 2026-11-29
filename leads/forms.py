@@ -1,4 +1,4 @@
-"""The site's two lead forms.
+"""The site's lead forms.
 
 Field names match the original Netlify forms (including hyphenated names such as "first-name"), so the HTML,
 the JavaScript and exported submissions keep the same keys. Labels and choices are defined here once and used by
@@ -219,4 +219,121 @@ AgentAuditForm = build_form(
 )
 
 
-FORMS = {form.form_name: form for form in (AssessmentForm, ComedyEnquiryForm, AgentAuditForm)}
+# Shopify service forms (/shopify-accessibility/, /shopify-landing-pages/) -------------------------------------------
+# Rendered from their fields by templates/blocks/sections/lead_form.html, so a new one needs no template of its own.
+
+TEXT_ATTRS = {"autocorrect": "off", "spellcheck": "false", "enterkeyhint": "next"}
+
+
+def name_field():
+    return forms.CharField(
+        label="Your name", max_length=200, widget=forms.TextInput({"autocomplete": "name", "autocapitalize": "words", **TEXT_ATTRS})
+    )
+
+
+def email_field():
+    return forms.EmailField(
+        label="Email",
+        widget=forms.EmailInput({"autocomplete": "email", "inputmode": "email", "autocapitalize": "none", **TEXT_ATTRS}),
+    )
+
+
+def store_field():
+    # A text field with the URL keyboard: yourstore.com without https:// is fine
+    return forms.CharField(
+        label="Store URL",
+        max_length=500,
+        widget=forms.TextInput(
+            {"placeholder": "e.g. yourstore.com", "inputmode": "url", "autocomplete": "url", "autocapitalize": "none", **TEXT_ATTRS}
+        ),
+    )
+
+
+def choices_field(label, choices):
+    return forms.MultipleChoiceField(label=label, choices=choices, required=False, widget=forms.CheckboxSelectMultiple)
+
+
+def details_field(label):
+    return forms.CharField(label=label, required=False, max_length=5000, widget=forms.Textarea({"rows": 4}))
+
+
+class ShopifyLeadFormBase(LeadForm):
+    """A Shopify service form: name and email side by side, the store's address, then the form's own questions."""
+
+    error_text = "Please add your name, a valid email address and your store’s address."
+    row_fields = ("name", "email")  # shown side by side on wide screens
+    three_column_fields = ("countries",)  # short checkbox labels, three to a row
+
+    def submitter(self):
+        return self.cleaned_data["name"], self.cleaned_data["email"]
+
+
+ACCESSIBILITY_TOPICS = [
+    (label, label)
+    for label in [
+        "A full accessibility audit",
+        "Fixing problems we already know about",
+        "Colour contrast with our brand colours",
+        "Screen reader and keyboard use",
+        "A new page, section or theme",
+        "A complaint or a legal letter",
+    ]
+]
+
+
+class AccessibilityAuditFormBase(ShopifyLeadFormBase):
+    form_name = "shopify-accessibility-audit"
+    title = "Accessibility audit request"
+
+
+AccessibilityAuditForm = build_form(
+    "AccessibilityAuditForm",
+    AccessibilityAuditFormBase,
+    {
+        "name": name_field(),
+        "email": email_field(),
+        "store": store_field(),
+        "countries": choices_field("Countries you sell to", COUNTRIES),
+        "help": choices_field("I want help with", ACCESSIBILITY_TOPICS),
+        "details": details_field("Anything else"),
+    },
+)
+
+CAMPAIGN_TYPES = [
+    (label, label)
+    for label in [
+        "Winback or reactivation emails",
+        "Paid social or search ads",
+        "A product launch",
+        "A sale or seasonal promotion",
+        "Subscriptions",
+        "Moving pages off a page builder app",
+        "Something else",
+    ]
+]
+CAMPAIGN_TIMINGS = [(label, label) for label in ["In the next month", "In 1–3 months", "Later, or not sure yet"]]
+
+
+class LandingPageEnquiryFormBase(ShopifyLeadFormBase):
+    form_name = "shopify-landing-page-enquiry"
+    title = "Landing page enquiry for a Shopify store"
+
+
+LandingPageEnquiryForm = build_form(
+    "LandingPageEnquiryForm",
+    LandingPageEnquiryFormBase,
+    {
+        "name": name_field(),
+        "email": email_field(),
+        "store": store_field(),
+        "campaigns": choices_field("The pages are for", CAMPAIGN_TYPES),
+        "timing": forms.ChoiceField(label="First campaign goes out", choices=CAMPAIGN_TIMINGS, required=False),
+        "details": details_field("Tell us about the campaign"),
+    },
+)
+
+
+FORMS = {
+    form.form_name: form
+    for form in (AssessmentForm, ComedyEnquiryForm, AgentAuditForm, AccessibilityAuditForm, LandingPageEnquiryForm)
+}

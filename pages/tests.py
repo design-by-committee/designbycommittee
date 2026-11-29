@@ -194,6 +194,38 @@ class HeroMockupAndColumnImageTests(SiteTestCase):
         self.assertContains(response, '<div class="c-admin__bar">Add review</div>')
         self.assertNotContains(response, "Edit show")
 
+    def test_screenshot_hero_follows_the_light_design(self):
+        from pages.content_ops import apply_changes
+
+        dark = self.client.get("/comedy/").content.decode()
+        self.assertIn('<section class="c-hero c-dark"', dark)
+        self.assertIn('class="btn btn-ghost"', dark)
+
+        apply_changes(self.comedy, [
+            {"op": "set_field", "field": "design", "value": "light"},
+            {"op": "set", "block": "screenshot_hero", "path": "heading", "value": "*Landing pages* that sell"},
+            {"op": "set", "block": "screenshot_hero", "path": "show_editor_mockup", "value": False},
+        ])
+        self.comedy.save_revision().publish()
+        light = self.client.get("/comedy/").content.decode()
+        self.assertIn('<section class="c-hero c-hero--report c-hero--shot"', light)
+        self.assertIn('<h1 id="hero-title"><b>Landing pages</b> that sell</h1>', light)
+        self.assertIn('class="btn btn-outline"', light)
+        self.assertIn('<div class="c-shot__stage c-shot__stage--plain">', light)
+        self.assertNotIn("c-admin__bar", light)
+
+    def test_screenshot_hero_phone_screenshot(self):
+        from pages.content_ops import apply_changes
+
+        self.assertNotIn('class="c-phone"', self.client.get("/comedy/").content.decode())
+        image = self.comedy.body[0].value["screenshot"]
+        apply_changes(self.comedy, [{"op": "set", "block": "screenshot_hero", "path": "phone_screenshot",
+                                     "value": {"image": image.id, "alt_text": "The page on a phone", "decorative": False}}])
+        self.comedy.save_revision().publish()
+        html = self.client.get("/comedy/").content.decode()
+        self.assertIn('<div class="c-shot__stage c-shot__stage--phone">', html)
+        self.assertRegex(html, r'<div class="c-phone">\s*<img [^>]*alt="The page on a phone"')
+
     def test_column_pictures(self):
         from pages.content_ops import apply_changes
 

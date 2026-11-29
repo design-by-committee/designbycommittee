@@ -224,6 +224,12 @@ class ScreenshotHeroBlock(blocks.StructBlock):
     proof = blocks.CharBlock(required=False, label="Small print under the buttons")
     screenshot = ImageBlock(help_text="Shown in a browser frame. About 1120 pixels wide works best.")
     screenshot_address = blocks.CharBlock(required=False, label="Address shown in the browser frame")
+    phone_screenshot = ImageBlock(
+        required=False,
+        label="Phone screenshot (optional)",
+        help_text="The same page on a phone, shown in a phone frame in front of the browser frame. "
+        "A phone-sized screenshot (390×844 pixels, or double that) works best.",
+    )
     show_editor_mockup = blocks.BooleanBlock(
         required=False,
         default=True,
@@ -606,6 +612,49 @@ class AuditFormBlock(SectionBlock):
         return context
 
 
+class LeadFormSectionBlock(SectionBlock):
+    """A Shopify service form (leads.forms.ShopifyLeadFormBase), rendered from the form's own fields."""
+
+    form_class_name = ""  # the form in leads.forms
+
+    lead = blocks.TextBlock(required=False)
+    submit_label = blocks.CharBlock(label="Button text")
+    thanks_text = blocks.TextBlock(label="Thank-you message")
+
+    class Meta:
+        icon = "form"
+        template = "blocks/sections/lead_form.html"
+
+    def get_context(self, value, parent_context=None):
+        from leads import forms
+
+        context = super().get_context(value, parent_context)
+        form = getattr(forms, self.form_class_name)(auto_id="lf-%s")
+        context["form"] = form
+        context["form_name"] = form.form_name
+        return context
+
+
+class AccessibilityAuditFormBlock(LeadFormSectionBlock):
+    form_class_name = "AccessibilityAuditForm"
+
+    anchor = anchor_block(default="audit")
+    submit_label = blocks.CharBlock(default="Request an audit", label="Button text")
+
+    class Meta:
+        label = "Accessibility audit form"
+
+
+class LandingPageEnquiryFormBlock(LeadFormSectionBlock):
+    form_class_name = "LandingPageEnquiryForm"
+
+    anchor = anchor_block(default="quote")
+    submit_label = blocks.CharBlock(default="Send my enquiry", label="Button text")
+
+    class Meta:
+        label = "Shopify landing page enquiry form"
+
+
 SHAREABLE_BLOCKS = [
     ("screenshot_hero", ScreenshotHeroBlock()),
     ("cards", CardsBlock()),
@@ -622,6 +671,8 @@ SHAREABLE_BLOCKS = [
     ("report_hero", ReportHeroBlock()),
     ("illustrated_checklist", IllustratedChecklistBlock()),
     ("audit_form", AuditFormBlock()),
+    ("accessibility_form", AccessibilityAuditFormBlock()),
+    ("landing_enquiry_form", LandingPageEnquiryFormBlock()),
 ]
 
 
@@ -644,4 +695,6 @@ FORM_BLOCK_TYPES = {
     "assessment_form": "landing-page-assessment",
     "enquiry_form": "comedy-enquiry",
     "audit_form": "shopify-agent-audit",
+    "accessibility_form": "shopify-accessibility-audit",
+    "landing_enquiry_form": "shopify-landing-page-enquiry",
 }

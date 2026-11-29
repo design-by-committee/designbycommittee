@@ -86,7 +86,7 @@ def notify(request, form, submission):
         return
     name = " ".join(submission.name.split())  # no line breaks in email headers
     message = EmailMessage(
-        subject=f"New {form.title.lower()} from {name}",
+        subject=f"New {form.title[:1].lower()}{form.title[1:]} from {name}",  # keeps "Shopify" capitalised
         body=(
             f"{form.email_answers()}\n\n"
             "---\n\n"

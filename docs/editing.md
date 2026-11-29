@@ -13,6 +13,8 @@ How to change designbycommitt.ee in the Wagtail admin. Sign in at https://design
 | Comedian website guide | `/comedian-website-guide/` | Landing page (text sections) |
 | English-language comedy in Europe | `/english-comedy-europe/` | Landing page |
 | Shopify AI agents (Agent Readiness Audit) | `/shopify-ai-agents/` | Landing page, **Light** design |
+| Shopify accessibility (audit and fixes) | `/shopify-accessibility/` | Landing page, **Light** design |
+| Shopify landing pages (campaign pages) | `/shopify-landing-pages/` | Landing page, **Light** design |
 
 Open **Pages** in the left menu, then click a page title to edit it.
 
@@ -48,6 +50,7 @@ buttons and header links. Keep the existing anchors in place:
 - Edinburgh Fringe: `dates`, `packages`, `work`, `faq` and `quote`
 - Venues and Europe: `packages`, `work`, `faq` and `quote`; the guide: `include`, `cost`, `faq` and `quote`
 - Shopify AI agents: `check`, `work`, `faq` and `audit`
+- Shopify accessibility: `check`, `work`, `faq` and `audit`; Shopify landing pages: `what`, `work`, `faq` and `quote`
 
 Keep page titles short and descriptive (e.g. “Websites for comedians”, not “Comedy”): they're used in breadcrumbs and
 in search results.
@@ -72,7 +75,7 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 
 | Section | Use it for |
 |---|---|
-| Hero with screenshot | Heading, intro, two buttons and a screenshot in a browser frame, with an optional editor mockup (“Edit show” or “Add review”) |
+| Hero with screenshot | Heading, intro, two buttons and a screenshot in a browser frame, with an optional phone screenshot of the same page in front of it and an optional editor mockup (“Edit show” or “Add review”). On a Light design page it is white, with *starred* words in the heading (e.g. /shopify-landing-pages/) |
 | Coloured cards | Audience cards (who you build for, what a site needs); optional quote card underneath |
 | Case studies | Client projects chosen from **Snippets → Case studies**, with an optional testimonial underneath |
 | Columns | Short points side by side, each with an optional link and an optional picture above it |
@@ -88,6 +91,8 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 | Hero with sample report | Heading, intro, two buttons and a sample report card (rows with a status: done, needs work, not started), for the Shopify AI agents page |
 | Checklist with illustration | A list of bold titles with text, beside a piggy illustration (detective, champion or laptop) |
 | Agent readiness audit form | The audit request form (name, email, store URL, product count, countries, topics); leads arrive as **Agent readiness audit** |
+| Accessibility audit form | Name, email, store URL, countries and what they want help with; leads arrive as **Accessibility audit** |
+| Shopify landing page enquiry form | Name, email, store URL, what the pages are for and when the first campaign goes out; leads arrive as **Shopify landing page enquiry** |
 
 Each landing page section can have a **Light**, **Paper**, **Light blue**, **Light pink** or **Dark** background.
 

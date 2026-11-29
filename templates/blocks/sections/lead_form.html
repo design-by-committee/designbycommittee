@@ -1,0 +1,68 @@
+{% load wagtailcore_tags site_tags %}
+{% comment %}
+  A Shopify service form (leads.forms.ShopifyLeadFormBase), drawn from the form's fields: name and email side by side,
+  then each field in order. Checkbox lists become a fieldset; a select gets a blank "Choose…" option.
+  comedy.js checks the required fields and posts it with fetch (data-lead-form). Without JavaScript the form posts
+  normally and the page comes back with ?sent= or ?error= (see leads/views.py).
+{% endcomment %}
+{% with sent=request.GET.sent error=request.GET.error %}
+<section class="c-section {{ background_class }} c-audit"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+  <div class="c-wrap">
+    <div class="c-audit__intro">
+      <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
+      {% if value.lead %}<p class="c-lead">{{ value.lead }}</p>{% endif %}
+    </div>
+
+    <div class="c-form">
+      <p class="c-form__error" role="alert" data-form-error>{% if error == form_name %}{{ form.error_text }}{% endif %}</p>
+
+      <form action="{% pageurl page %}" method="POST" id="{{ form_name }}" name="{{ form_name }}" data-lead-form
+        data-error-text="{{ form.error_text }}" novalidate{% if sent == form_name %} hidden{% endif %}>
+        <input type="hidden" name="form-name" value="{{ form_name }}">
+        <p class="c-hidden-field">
+          <label>Leave this empty if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+        </p>
+
+        <div class="c-form__row">
+          {% for field in form %}{% if field.name in form.row_fields %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}
+              {{ field }}
+            </label>
+          {% endif %}{% endfor %}
+        </div>
+
+        {% for field in form %}{% if field.name != "bot-field" and field.name not in form.row_fields %}
+          {% if field.widget_type == "checkboxselectmultiple" %}
+            <fieldset class="c-form__group">
+              <legend>{{ field.label }}{% if not field.field.required %} <span class="optional">(optional)</span>{% endif %}</legend>
+              <div class="c-radios{% if field.name in form.three_column_fields %} c-radios--3{% endif %}">
+                {% for value_, label in field.field.choices %}
+                  <label class="c-radio"><input type="checkbox" name="{{ field.html_name }}" value="{{ value_ }}"> {{ label }}</label>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% elif field.widget_type == "select" %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="optional">(optional)</span>{% endif %}
+              <select id="{{ field.id_for_label }}" name="{{ field.html_name }}">
+                <option value="">Choose…</option>
+                {% for value_, label in field.field.choices %}<option value="{{ value_ }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+          {% else %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="optional">(optional)</span>{% endif %}
+              {{ field }}
+            </label>
+          {% endif %}
+        {% endif %}{% endfor %}
+
+        <button type="submit" class="btn btn-prim" data-form-submit>{{ value.submit_label }}</button>
+      </form>
+
+      <div class="c-form__thanks" data-form-thanks{% if sent != form_name %} hidden{% endif %}>
+        <h3 tabindex="-1" data-form-thanks-title>Thanks<span data-name></span>.</h3>
+        <p>{{ value.thanks_text }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endwith %}
