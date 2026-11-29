@@ -8,7 +8,7 @@
   <div class="c-wrap">
     <div class="c-enquiry__intro">
       <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-      {% if value.lead %}<p class="c-lead">{{ value.lead }}</p>{% endif %}
+      {% if value.lead %}<p class="c-lead">{{ value.lead|markup }}</p>{% endif %}
     </div>
 
     <div class="c-form">
@@ -55,7 +55,7 @@
 
       <div class="c-form__thanks" id="enquiryThanks"{% if sent != form_name %} hidden{% endif %}>
         <h3 tabindex="-1" id="enquiryThanksTitle">Thanks<span data-name></span>.</h3>
-        <p>{{ value.thanks_text }}</p>
+        <p>{{ value.thanks_text|markup }}</p>
       </div>
     </div>
   </div>

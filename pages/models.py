@@ -11,7 +11,7 @@ from wagtail.snippets.models import register_snippet
 
 from core.cache import cache_privately, cache_publicly, is_public_request
 
-from .blocks import AGENCY_BLOCKS, FORM_BLOCK_TYPES, SECTION_BLOCKS, SHAREABLE_BLOCKS, LinkBlock
+from .blocks import AGENCY_BLOCKS, FORM_BLOCK_TYPES, FORMAT_HELP, SECTION_BLOCKS, SHAREABLE_BLOCKS, LinkBlock
 
 
 CURRENCY_SYMBOLS = {"EUR": "€", "GBP": "£", "USD": "$"}
@@ -118,7 +118,7 @@ class CaseStudy(index.Indexed, models.Model):
     meta = models.CharField(
         "Description line", max_length=255, blank=True, help_text="E.g. Weekly English-language stand-up in Utrecht"
     )
-    text = models.TextField(help_text="What we did and what changed for them.")
+    text = models.TextField(help_text="What we did and what changed for them. " + FORMAT_HELP)
     colour = models.CharField(max_length=10, choices=Colour.choices, default=Colour.PINK)
     screenshot = models.ForeignKey(
         "wagtailimages.Image",
@@ -158,7 +158,9 @@ class Question(index.Indexed, models.Model):
     """
 
     question = models.CharField(max_length=255)
-    answer = models.TextField(help_text="Leave a blank line to start a new paragraph. Prices: {solo.price}, {solo.pounds}.")
+    answer = models.TextField(
+        help_text="Leave a blank line to start a new paragraph. Prices: {solo.price}, {solo.pounds}. " + FORMAT_HELP
+    )
 
     panels = [FieldPanel("question"), FieldPanel("answer")]
     search_fields = [index.SearchField("question"), index.SearchField("answer"), index.AutocompleteField("question")]

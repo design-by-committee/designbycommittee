@@ -8,7 +8,7 @@
         <div class="c-why__item">
           {% if column.image %}{% srcset_image column.image width-{400,600,800} format-webp sizes="(min-width: 48em) min(360px, 30vw), calc(100vw - 48px)" class="c-why__image" loading="lazy" decoding="async" %}{% endif %}
           <h3>{{ column.title }}</h3>
-          <p>{{ column.text }}</p>
+          <p>{{ column.text|markup }}</p>
           {% if column.link.text and column.link.url %}<a href="{{ column.link.url }}" class="arrow-right">{{ column.link.text }}</a>{% endif %}
         </div>
       {% endfor %}

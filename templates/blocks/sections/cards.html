@@ -15,7 +15,7 @@
             {% endif %}
             <h3>{{ card.title }}</h3>
             {% if card.meta %}<p class="c-work__meta">{{ card.meta }}</p>{% endif %}
-            <p>{{ card.text }}</p>
+            <p>{{ card.text|markup }}</p>
             {% if card.link.text and card.link.url %}<a href="{{ card.link.url }}" class="arrow-right c-card__link">{{ card.link.text }}</a>{% endif %}
           </article>
         {% endfor %}
@@ -26,7 +26,7 @@
           <article class="c-card c-card--{{ card.colour }}">
             <h3>{{ card.title }}</h3>
             {% if card.meta %}<p class="c-work__meta">{{ card.meta }}</p>{% endif %}
-            <p>{{ card.text }}</p>
+            <p>{{ card.text|markup }}</p>
             {% if card.link.text and card.link.url %}<a href="{{ card.link.url }}" class="arrow-right c-card__link">{{ card.link.text }}</a>{% endif %}
           </article>
         {% endfor %}

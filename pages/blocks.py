@@ -196,6 +196,7 @@ BACKGROUNDS = [
 ]
 BACKGROUND_CLASSES = {"paper": "c-paper", "blue": "c-tint c-tint--blue", "pink": "c-tint c-tint--pink", "dark": "c-dark"}
 HEADING_HELP = "In the light design, put *asterisks* around the words to show in extra bold, e.g. *What agents need* from your store."
+FORMAT_HELP = "*Stars* for bold, _underscores_ for italic, [link text](https://…) for a link."
 CARD_COLOURS = [("pink", "Pink"), ("teal", "Teal"), ("blue", "Blue")]
 
 
@@ -218,10 +219,10 @@ class SectionBlock(blocks.StructBlock):
 
 class ScreenshotHeroBlock(blocks.StructBlock):
     heading = blocks.CharBlock()
-    lead = blocks.TextBlock()
+    lead = blocks.TextBlock(help_text=FORMAT_HELP)
     primary_button = LinkBlock(label="Main button")
     secondary_button = OptionalLinkBlock(label="Second button (optional)")
-    proof = blocks.CharBlock(required=False, label="Small print under the buttons")
+    proof = blocks.CharBlock(required=False, label="Small print under the buttons", help_text=FORMAT_HELP)
     screenshot = ImageBlock(help_text="Shown in a browser frame. About 1120 pixels wide works best.")
     screenshot_address = blocks.CharBlock(required=False, label="Address shown in the browser frame")
     phone_screenshot = ImageBlock(
@@ -244,7 +245,7 @@ class ScreenshotHeroBlock(blocks.StructBlock):
         required=False,
         label="Which editor mockup",
     )
-    caption = blocks.CharBlock(required=False)
+    caption = blocks.CharBlock(required=False, help_text=FORMAT_HELP)
 
     class Meta:
         icon = "title"
@@ -255,7 +256,7 @@ class ScreenshotHeroBlock(blocks.StructBlock):
 class CardBlock(blocks.StructBlock):
     title = blocks.CharBlock()
     meta = blocks.CharBlock(required=False, help_text="Small line under the title (used in the “work” layout).")
-    text = blocks.TextBlock()
+    text = blocks.TextBlock(help_text=FORMAT_HELP)
     colour = blocks.ChoiceBlock(choices=CARD_COLOURS, default="pink")
     image = ImageBlock(
         required=False,
@@ -303,7 +304,7 @@ class CaseStudiesBlock(SectionBlock):
         required=False,
         help_text="Optional quote card under the case studies. Uses the testimonial’s short quote if it has one.",
     )
-    footnote = blocks.TextBlock(required=False, label="Text under the case studies (optional)")
+    footnote = blocks.TextBlock(required=False, label="Text under the case studies (optional)", help_text=FORMAT_HELP)
 
     class Meta:
         icon = "doc-full-inverse"
@@ -318,7 +319,7 @@ class ColumnBlock(blocks.StructBlock):
         help_text="Shown above the title. A 3:2 picture (e.g. 1200×800) works best; use the same shape for every column.",
     )
     title = blocks.CharBlock()
-    text = blocks.TextBlock()
+    text = blocks.TextBlock(help_text=FORMAT_HELP)
     link = OptionalLinkBlock()
 
 
@@ -333,14 +334,14 @@ class ColumnsBlock(SectionBlock):
 
 class TimelineStepBlock(blocks.StructBlock):
     when = blocks.CharBlock()
-    what = blocks.TextBlock()
+    what = blocks.TextBlock(help_text=FORMAT_HELP)
 
 
 class TimelineBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     timeline = blocks.ListBlock(TimelineStepBlock())
     panel_heading = blocks.CharBlock(label="Checklist panel heading")
-    panel_items = blocks.ListBlock(blocks.CharBlock(label="Item"), label="Checklist")
+    panel_items = blocks.ListBlock(blocks.CharBlock(label="Item", help_text=FORMAT_HELP), label="Checklist")
     panel_button = LinkBlock(label="Checklist panel button")
     panel_button_package = blocks.CharBlock(
         required=False,
@@ -350,7 +351,7 @@ class TimelineBlock(SectionBlock):
             "Optional."
         ),
     )
-    footnote = blocks.TextBlock(required=False)
+    footnote = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
 
     class Meta:
         icon = "date"
@@ -360,18 +361,18 @@ class TimelineBlock(SectionBlock):
 
 class StepBlock(blocks.StructBlock):
     title = blocks.CharBlock()
-    text = blocks.TextBlock()
+    text = blocks.TextBlock(help_text=FORMAT_HELP)
 
 
 class StepsBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     steps = blocks.ListBlock(StepBlock())
     extra_title = blocks.CharBlock(
         required=False,
         label="Optional extra step: title",
         help_text="A separate, unnumbered step below the others, labelled “Optional extra”, e.g. Hosting and launch.",
     )
-    extra_text = blocks.TextBlock(required=False, label="Optional extra step: text")
+    extra_text = blocks.TextBlock(required=False, label="Optional extra step: text", help_text=FORMAT_HELP)
 
     class Meta:
         icon = "list-ol"
@@ -410,7 +411,7 @@ class PackagesBlock(SectionBlock):
         label="Show approximate prices in pounds",
         help_text="Next to euro prices, using the rate in Site settings.",
     )
-    fine_print = blocks.TextBlock(required=False)
+    fine_print = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
 
     class Meta:
         icon = "tag"
@@ -420,7 +421,7 @@ class PackagesBlock(SectionBlock):
 
 class QuestionBlock(blocks.StructBlock):
     question = blocks.CharBlock()
-    answer = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph.")
+    answer = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph. " + FORMAT_HELP)
 
 
 class FaqBlock(SectionBlock):
@@ -445,9 +446,9 @@ class FaqBlock(SectionBlock):
 class EnquiryFormBlock(SectionBlock):
     anchor = anchor_block(default="quote")
     background = blocks.ChoiceBlock(choices=BACKGROUNDS, default="dark", required=False)
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     submit_label = blocks.CharBlock(default="Send my enquiry", label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message")
+    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
 
     class Meta:
         icon = "form"
@@ -465,7 +466,7 @@ class EnquiryFormBlock(SectionBlock):
 
 class IllustratedPointBlock(blocks.StructBlock):
     title = blocks.CharBlock()
-    text = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph.")
+    text = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph. " + FORMAT_HELP)
     image = ImageBlock(
         label="Screenshot",
         help_text="Shown in a browser frame next to the text. About 1200×750 pixels works best.",
@@ -478,7 +479,7 @@ class IllustratedPointBlock(blocks.StructBlock):
 
 
 class IllustratedPointsBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     points = blocks.ListBlock(IllustratedPointBlock())
 
     class Meta:
@@ -498,7 +499,7 @@ class IconItemBlock(blocks.StructBlock):
 
 
 class IconGridBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     columns = blocks.ChoiceBlock(
         choices=[("3", "Three columns (short text)"), ("2", "Two columns (longer text)")],
         default="3",
@@ -543,14 +544,16 @@ class ReportHeroBlock(blocks.StructBlock):
     """A light hero with a sample report card beside the heading (the agent readiness page)."""
 
     heading = blocks.CharBlock(help_text=HEADING_HELP)
-    lead = blocks.TextBlock()
+    lead = blocks.TextBlock(help_text=FORMAT_HELP)
     primary_button = LinkBlock(label="Main button")
     secondary_button = OptionalLinkBlock(label="Second button (optional)")
-    proof = blocks.CharBlock(required=False, label="Small print under the buttons")
+    proof = blocks.CharBlock(required=False, label="Small print under the buttons", help_text=FORMAT_HELP)
     report_title = blocks.CharBlock(default="Agent readiness report", label="Report title")
     report_subtitle = blocks.CharBlock(required=False, label="Report subtitle", help_text="E.g. yourstore.com · Example")
     rows = blocks.ListBlock(ReportRowBlock(), label="Report rows")
-    caption = blocks.CharBlock(required=False, help_text="Under the report, e.g. what the report’s summary looks like.")
+    caption = blocks.CharBlock(
+        required=False, help_text="Under the report, e.g. what the report’s summary looks like. " + FORMAT_HELP
+    )
 
     class Meta:
         icon = "list-ul"
@@ -560,7 +563,7 @@ class ReportHeroBlock(blocks.StructBlock):
 
 class ChecklistItemBlock(blocks.StructBlock):
     title = blocks.CharBlock(help_text="Shown in bold, e.g. Shopify Catalog eligibility")
-    text = blocks.CharBlock(required=False, help_text="Follows the title on the same line.")
+    text = blocks.CharBlock(required=False, help_text="Follows the title on the same line. " + FORMAT_HELP)
 
     class Meta:
         icon = "tick"
@@ -570,7 +573,7 @@ class ChecklistItemBlock(blocks.StructBlock):
 class IllustratedChecklistBlock(SectionBlock):
     """A checklist beside one of the site's piggy illustrations."""
 
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     illustration = blocks.ChoiceBlock(choices=FeatureRowBlock.ILLUSTRATIONS, default="detective")
     items = blocks.ListBlock(ChecklistItemBlock())
 
@@ -591,9 +594,9 @@ class AuditFormBlock(SectionBlock):
     """The Agent Readiness Audit request form (leads.forms.AgentAuditForm)."""
 
     anchor = anchor_block(default="audit")
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     submit_label = blocks.CharBlock(default="Request an audit", label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message")
+    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
 
     class Meta:
         icon = "form"
@@ -617,9 +620,9 @@ class LeadFormSectionBlock(SectionBlock):
 
     form_class_name = ""  # the form in leads.forms
 
-    lead = blocks.TextBlock(required=False)
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
     submit_label = blocks.CharBlock(label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message")
+    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
 
     class Meta:
         icon = "form"
