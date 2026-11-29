@@ -8,6 +8,8 @@ class FormSubmission(models.Model):
         ASSESSMENT = "landing-page-assessment", "Landing page assessment"
         COMEDY_ENQUIRY = "comedy-enquiry", "Comedy enquiry"
         AGENT_AUDIT = "shopify-agent-audit", "Agent readiness audit"
+        ACCESSIBILITY_AUDIT = "shopify-accessibility-audit", "Accessibility audit"
+        LANDING_PAGE_ENQUIRY = "shopify-landing-page-enquiry", "Shopify landing page enquiry"
 
     form_name = models.CharField("Form", max_length=50, choices=FormName.choices)
     page = models.ForeignKey(

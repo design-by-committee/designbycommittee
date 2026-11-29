@@ -347,6 +347,50 @@
   text-align: center;
 }
 
+/* an optional phone screenshot in front of the bottom left corner of the browser frame, where a page's text column
+   usually is, so its pictures stay visible. It hangs below the frame by the stage's bottom padding, so on phones
+   the hero only grows by that much. */
+.c-shot__stage--phone {
+  padding-bottom: 2.5rem;
+
+  @media (width >= 40em) {
+    padding-bottom: 3.5rem;
+  }
+}
+
+.c-phone {
+  position: absolute;
+  left: -0.5rem;
+  bottom: 0;
+  width: 6.5rem;
+  padding: 0.3rem;
+  border-radius: 1.2rem;
+  background: #1d2023;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px -20px rgb(0 0 0 / 0.6);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.9rem;
+  }
+
+  @media (width >= 40em) {
+    left: -1.5rem;
+    width: 10rem;
+    padding: 0.35rem;
+    border-radius: 1.35rem;
+
+    & img {
+      border-radius: 1rem;
+    }
+  }
+
+  @media (width >= 56em) {
+    left: -2rem;
+  }
+}
+
 /* plain system type, like the WordPress dashboard */
 .c-admin {
   position: relative;

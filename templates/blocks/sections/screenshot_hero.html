@@ -1,14 +1,18 @@
-{% load wagtailimages_tags %}
-<section class="c-hero c-dark" aria-labelledby="hero-title">
+{% load wagtailimages_tags site_tags %}
+{% comment %}
+  On a light design page the hero is white like the report hero (light.css), the heading takes *starred* words in
+  extra bold, and the second button is outlined. Dark pages are unchanged.
+{% endcomment %}
+<section class="c-hero {% if page.design == "light" %}c-hero--report c-hero--shot{% else %}c-dark{% endif %}" aria-labelledby="hero-title">
   <div class="c-wrap c-hero__inner">
     <div class="c-hero__copy">
-      <h1 id="hero-title">{{ value.heading }}</h1>
+      <h1 id="hero-title">{% if page.design == "light" %}{{ value.heading|emphasis }}{% else %}{{ value.heading }}{% endif %}</h1>
       <p class="c-hero__lead">{{ value.lead }}</p>
 
       <div class="c-actions">
         <a href="{{ value.primary_button.url }}" class="btn btn-prim">{{ value.primary_button.text }}</a>
         {% if value.secondary_button.text and value.secondary_button.url %}
-          <a href="{{ value.secondary_button.url }}" class="btn btn-ghost">{{ value.secondary_button.text }}</a>
+          <a href="{{ value.secondary_button.url }}" class="btn {% if page.design == "light" %}btn-outline{% else %}btn-ghost{% endif %}">{{ value.secondary_button.text }}</a>
         {% endif %}
       </div>
 
@@ -16,7 +20,7 @@
     </div>
 
     <figure class="c-shot">
-      <div class="c-shot__stage">
+      <div class="c-shot__stage{% if value.phone_screenshot %} c-shot__stage--phone{% elif not value.show_editor_mockup %} c-shot__stage--plain{% endif %}">
       <div class="c-browser">
         <div class="c-browser__bar" aria-hidden="true">
           <span class="c-browser__dots"><i></i><i></i><i></i></span>
@@ -24,6 +28,13 @@
         </div>
         {% srcset_image value.screenshot width-{480,800,1120} format-webp sizes="(min-width: 56em) min(610px, 52vw), calc(100vw - 48px)" fetchpriority="high" decoding="async" %}
       </div>
+
+      {% if value.phone_screenshot %}
+      <!-- The same page on a phone, in front of the browser frame -->
+      <div class="c-phone">
+        {% srcset_image value.phone_screenshot width-{240,480} format-webp sizes="(min-width: 40em) 10rem, 6.5rem" decoding="async" %}
+      </div>
+      {% endif %}
 
       {% if value.show_editor_mockup %}
       {% if value.editor_mockup == "review" %}

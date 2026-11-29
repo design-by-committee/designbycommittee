@@ -73,6 +73,25 @@
   padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(4rem, 3rem + 4vw, 6.5rem);
 }
 
+/* the screenshot hero on a light page: a softer shadow under the browser frame, no room kept for an editor mockup
+   that isn't shown, and a muted caption */
+.c-light .c-hero--shot {
+  & .c-browser {
+    box-shadow: 0 0 0 1px rgb(23 25 27 / 0.1), 0 30px 60px -36px rgb(0 0 0 / 0.45);
+  }
+
+  & .c-shot__stage--plain {
+    padding-bottom: 0;
+  }
+
+  & .c-shot__caption {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+}
+
 /** icon grid: each item a white card with the icon in a soft circle above the title **/
 .c-light .c-icon-grid .c-icon-item {
   grid-template-columns: minmax(0, 1fr);
