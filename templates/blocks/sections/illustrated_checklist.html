@@ -7,11 +7,11 @@
 
     <div class="c-checklist__body">
       <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-      {% if value.lead %}<p class="c-lead">{{ value.lead }}</p>{% endif %}
+      {% if value.lead %}<p class="c-lead">{{ value.lead|markup }}</p>{% endif %}
 
       <ul class="c-checks c-checklist__items">
         {% for item in value.items %}
-          <li><b>{{ item.title }}</b>{% if item.text %} {{ item.text }}{% endif %}</li>
+          <li><b>{{ item.title }}</b>{% if item.text %} {{ item.text|markup }}{% endif %}</li>
         {% endfor %}
       </ul>
     </div>

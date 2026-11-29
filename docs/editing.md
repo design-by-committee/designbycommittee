@@ -40,6 +40,20 @@ review and publish. Its changes to testimonials, settings, images, users and oth
 Headings and intro paragraphs on the home page have two emphasis buttons in the toolbar: **B** (bold) and **XB**
 (extra bold). They give the heavier weights used in the design, e.g. “Accelerate Growth” in the home page heading.
 
+### Bold, italic and links in landing page text
+
+Text fields on landing pages (introductions, small print, captions, card, step and checklist text, FAQ answers,
+case study text, footnotes, thank-you messages) take a little formatting, typed straight into the field:
+
+| Type | Shows |
+|---|---|
+| `*words*` or `**words**` | **bold** |
+| `_words_` | *italic* |
+| `[link text](https://example.com/)` | a link (also `/page/`, `#anchor`, `mailto:` and `tel:`) |
+
+Anything else that looks like HTML shows as typed. Search engines get FAQ answers without the markers. Headings keep
+their own rule (see Light and dark design below): `*starred*` words in a heading are extra bold.
+
 ### Links to a section on the same page
 
 Sections have an optional **Anchor** field. A section with anchor `packages` can be linked to as `#packages` from

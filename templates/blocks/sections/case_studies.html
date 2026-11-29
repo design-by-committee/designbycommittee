@@ -14,13 +14,13 @@
           {% endif %}
           <h3>{{ case.title }}</h3>
           {% if case.meta %}<p class="c-work__meta">{{ case.meta }}</p>{% endif %}
-          <p>{{ case.text }}</p>
+          <p>{{ case.text|markup }}</p>
           {% if case.link_text and case.link_url %}<a href="{{ case.link_url }}" class="arrow-right c-card__link">{{ case.link_text }}</a>{% endif %}
         </article>
       {% endif %}{% endfor %}
     </div>
 
-    {% if value.footnote %}<p class="c-work__footnote">{{ value.footnote }}</p>{% endif %}
+    {% if value.footnote %}<p class="c-work__footnote">{{ value.footnote|markup }}</p>{% endif %}
 
     {% include "blocks/sections/quote_card.html" with testimonial=value.testimonial %}
   </div>

@@ -31,6 +31,9 @@ def parse_price(text):
     return amount, currency
 
 
+from .markup import plain  # noqa: E402
+
+
 def paragraphs(text):
     return [part.strip() for part in re.split(r"\r?\n\s*\r?\n", text or "") if part.strip()]
 
@@ -194,7 +197,7 @@ class StructuredData:
                 questions.append({
                     "@type": "Question",
                     "name": question,
-                    "acceptedAnswer": {"@type": "Answer", "text": "\n\n".join(paragraphs(answer))},
+                    "acceptedAnswer": {"@type": "Answer", "text": "\n\n".join(paragraphs(plain(answer)))},
                 })
         return questions
 

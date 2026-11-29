@@ -11,7 +11,7 @@
         <details>
           <summary>{{ question.question }}</summary>
           {# A blank line in an answer starts a new paragraph; a single line break becomes <br>. #}
-          {{ question.answer|linebreaks }}
+          {{ question.answer|markup_paragraphs }}
         </details>
       {% endif %}{% endwith %}{% endfor %}
     </div>

@@ -7,7 +7,7 @@
   <div class="c-wrap c-hero__inner">
     <div class="c-hero__copy">
       <h1 id="hero-title">{{ value.heading|emphasis }}</h1>
-      <p class="c-hero__lead">{{ value.lead }}</p>
+      <p class="c-hero__lead">{{ value.lead|markup }}</p>
 
       <div class="c-actions">
         <a href="{{ value.primary_button.url }}" class="btn btn-prim">{{ value.primary_button.text }}</a>
@@ -16,7 +16,7 @@
         {% endif %}
       </div>
 
-      {% if value.proof %}<p class="c-hero__proof">{{ value.proof }}</p>{% endif %}
+      {% if value.proof %}<p class="c-hero__proof">{{ value.proof|markup }}</p>{% endif %}
     </div>
 
     <figure class="c-report">
@@ -32,7 +32,7 @@
           </li>
         {% endfor %}
       </ul>
-      {% if value.caption %}<figcaption class="c-report__caption">{{ value.caption }}</figcaption>{% endif %}
+      {% if value.caption %}<figcaption class="c-report__caption">{{ value.caption|markup }}</figcaption>{% endif %}
     </figure>
   </div>
 </section>

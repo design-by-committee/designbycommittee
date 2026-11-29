@@ -3,13 +3,13 @@
   <div class="c-wrap c-fringe__inner">
     <div>
       <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-      {% if value.lead %}<p class="c-lead">{{ value.lead }}</p>{% endif %}
+      {% if value.lead %}<p class="c-lead">{{ value.lead|markup }}</p>{% endif %}
 
       <ol class="c-timeline">
         {% for step in value.timeline %}
           <li>
             <span class="c-timeline__when">{{ step.when }}</span>
-            <span class="c-timeline__what">{{ step.what }}</span>
+            <span class="c-timeline__what">{{ step.what|markup }}</span>
           </li>
         {% endfor %}
       </ol>
@@ -19,12 +19,12 @@
       <h3>{{ value.panel_heading }}</h3>
       <ul class="c-checks">
         {% for item in value.panel_items %}
-          <li>{{ item }}</li>
+          <li>{{ item|markup }}</li>
         {% endfor %}
       </ul>
       <a href="{{ value.panel_button.url }}" class="btn btn-prim"{% if value.panel_button_package %} data-package="{{ value.panel_button_package }}"{% with type=value.panel_button_package|client_type %}{% if type %} data-client-type="{{ type }}"{% endif %}{% endwith %}{% endif %}>{{ value.panel_button.text }}</a>
     </div>
   </div>
 
-  {% if value.footnote %}<p class="c-wrap c-fringe__local">{{ value.footnote }}</p>{% endif %}
+  {% if value.footnote %}<p class="c-wrap c-fringe__local">{{ value.footnote|markup }}</p>{% endif %}
 </section>

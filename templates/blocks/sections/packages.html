@@ -16,6 +16,6 @@
       {% include "blocks/sections/package_cards.html" %}
     {% endif %}
 
-    {% if value.fine_print %}<p class="c-fineprint">{{ value.fine_print }}</p>{% endif %}
+    {% if value.fine_print %}<p class="c-fineprint">{{ value.fine_print|markup }}</p>{% endif %}
   </div>
 </section>

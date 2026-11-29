@@ -95,6 +95,22 @@ def emphasis(text):
 
 
 @register.filter
+def markup(text):
+    """A plain-text field with *bold*, _italic_ and [links](https://…) (pages/markup.py), e.g. a lead or caption."""
+    from pages.markup import inline
+
+    return inline(text)
+
+
+@register.filter
+def markup_paragraphs(text):
+    """Like |markup, for text with paragraphs: a blank line starts a new <p> (as |linebreaks does)."""
+    from pages.markup import paragraphs
+
+    return paragraphs(text)
+
+
+@register.filter
 def without_emphasis(text):
     """The heading's text without the asterisks, for places that show plain text (e.g. aria labels)."""
     return EMPHASIS.sub(r"\1", str(text or ""))
