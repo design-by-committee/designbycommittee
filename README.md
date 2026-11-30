@@ -110,7 +110,8 @@ Production sends HSTS (1 year, apex only), `X-Content-Type-Options`, `X-Frame-Op
 `Referrer-Policy`, `Cross-Origin-Opener-Policy` (Django's `SecurityMiddleware`) and, from
 `core.middleware.SecurityHeadersMiddleware`, a Content-Security-Policy and a Permissions-Policy (both in
 `dbc/settings/base.py`). The CSP allows only this site's own files and no inline scripts or styles, so a third-party
-script, font or embed needs its origin added there. The admin gets no CSP (Wagtail uses inline scripts). Uploaded
+script, font or embed needs its origin added there. Pages can't be framed (`frame-ancestors 'none'`), except Wagtail previews, which
+the editor's preview panel shows in an iframe: they get `frame-ancestors 'self'`. The admin gets no CSP (Wagtail uses inline scripts). Uploaded
 media gets a stricter CSP of its own, so an uploaded SVG opened directly can't run scripts.
 
 `/.well-known/security.txt` (RFC 9116) lists the **Public contact email** from Site settings as the place to
