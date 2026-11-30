@@ -1275,7 +1275,7 @@
   }
 }
 
-.c-enquiry .c-lead {
+.c-dark.c-enquiry .c-lead {
   color: var(--c-on-dark-muted);
 }
 
@@ -1593,6 +1593,13 @@
 
 .c-audit .c-form {
   box-shadow: 0 0 0 1px rgb(53 57 60 / 0.1), 0 30px 50px -36px rgb(0 0 0 / 0.4);
+}
+
+/* a Form's checkbox or radio options in one column (long labels) */
+.c-radios--1 {
+  @media (width >= 30em) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .c-radios--3 {

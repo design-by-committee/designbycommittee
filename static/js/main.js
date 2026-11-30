@@ -69,8 +69,8 @@ function initCarousel() {
 
 /* Two-step assessment form, posted to the page with fetch (handled by leads/views.py). */
 function initForm() {
-  const form = document.getElementById('landing-page-assessment');
-  if (!form) return; // the page has no assessment form
+  const form = document.querySelector('form#landing-page-assessment:not([data-form])');
+  if (!form) return; // the page has no hard-coded assessment form (a Form section is handled by forms.js)
   const container = document.getElementById('contactForm');
   const errorMessage = document.getElementById('errorMessage');
   const continueButton = document.getElementById('submitS1');

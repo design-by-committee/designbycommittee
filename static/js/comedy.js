@@ -1,7 +1,7 @@
 // Landing pages such as /comedy/: links to the quote form, the quote request form and other lead forms (leads/views.py).
 // Runs as a module, so it is deferred and the DOM is parsed by now.
 
-const form = document.getElementById('comedy-enquiry');
+const form = document.querySelector('form#comedy-enquiry:not([data-form])'); // a Form section is handled by forms.js
 
 if (form) {
   initQuoteLinks();

@@ -209,7 +209,8 @@ main .moped {
 }
 
 /** form **/
-#errorMessage {
+#errorMessage,
+.form__error {
   font-size: 1.125rem;
 }
 
@@ -282,7 +283,8 @@ input#time {
   top: -8px;
 }
 
-.step__three h3.text-bold {
+.step__three h3.text-bold,
+.step__done h3.text-bold {
   margin-top: 1em;
   font-size: calc(2.75rem + 0.25vw);
   text-align: center;
@@ -296,7 +298,8 @@ input#time {
   display: inline;
 }
 
-.step__three p {
+.step__three p,
+.step__done p {
   margin-top: 3em;
 }
 

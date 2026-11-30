@@ -83,7 +83,8 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 | Illustrated feature | Heading, piggy illustration (left or right), intro and bullet points |
 | Centred button | A single call-to-action button |
 | Testimonial carousel | Pick testimonials to show (a slider on phones) |
-| Landing page assessment form | The two-step request form |
+| Form | A form from **Snippets → Forms** (see Forms below). A form with Steps shows one step at a time |
+| Landing page assessment form | The original two-step form, written in code. Being replaced by a Form section |
 
 **Landing pages** (sections design, e.g. /comedy/):
 
@@ -98,15 +99,14 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 | Packages and prices | Pricing cards chosen from **Snippets → Packages**; on each page, mark one as featured and give it a badge. An optional introduction goes above the cards, or beside a single card |
 | Questions (FAQ) | Expandable questions: **shared questions** from **Snippets → Questions**, or **one-off questions** written on the page |
 | Shared section | Any section written once under **Snippets → Shared sections** and placed on several pages |
-| Quote request form | The enquiry form |
+| Form | A form from **Snippets → Forms** (see Forms below), with the introduction beside it or above it |
+| Quote request form | The original comedy enquiry form, written in code. Being replaced by a Form section |
 | Text | Free text with headings, lists and links, and an optional photo beside it (e.g. the comedy page's About section) |
 | Icon grid | Short items, each with an icon, a title and text (bold and links allowed), in two or three columns, with optional text under the grid |
 | Points with screenshots | Short points, each with a screenshot in a browser frame, alternating sides (e.g. the guide's “The essentials”) |
 | Hero with sample report | Heading, intro, two buttons and a sample report card (rows with a status: done, needs work, not started), for the Shopify AI agents page |
 | Checklist with illustration | A list of bold titles with text, beside a piggy illustration (detective, champion or laptop) |
-| Agent readiness audit form | The audit request form (name, email, store URL, product count, countries, topics); leads arrive as **Agent readiness audit** |
-| Accessibility audit form | Name, email, store URL, countries and what they want help with; leads arrive as **Accessibility audit** |
-| Shopify landing page enquiry form | Name, email, store URL, what the pages are for and when the first campaign goes out; leads arrive as **Shopify landing page enquiry** |
+| Agent readiness audit form, Accessibility audit form, Shopify landing page enquiry form | The original Shopify forms, written in code. Being replaced by Form sections |
 
 Each landing page section can have a **Light**, **Paper**, **Light blue**, **Light pink** or **Dark** background.
 
@@ -138,6 +138,7 @@ there and every page that uses it changes, along with the structured data and `/
 | **Case studies** | Case studies sections | Client, description line, text, colour, screenshot and its description, link to the live site |
 | **Questions** | Questions (FAQ) sections | The question and its answer |
 | **Testimonials** | Testimonial carousels, cards and case studies | The quote and who said it |
+| **Forms** | Form sections (home page and landing pages) | The questions, their options and the error message |
 | **Shared sections** | Shared section | A whole section of any type, e.g. *How it works (steps)* |
 
 **Shared sections** are for sections that are the same everywhere, such as the numbered steps. Make one under
@@ -150,6 +151,44 @@ on that page with a normal section.
 chooser, so two versions of the same question are easy to tell apart.
 
 Snippets → **Usage** (on each snippet's page) lists the pages that use it.
+
+## Forms
+
+**Snippets → Forms.** Each form is written once and chosen in a **Form** section on any page: the home page and the
+landing pages each show it in their own design. Edit a form and every page that uses it changes. The words around the
+form (heading, introduction, button text and thank-you message) belong to the section, so each page can have its own.
+
+A form has:
+
+- **Name:** shown in **Leads** and in the notification email's subject (“New comedy enquiry from …”).
+- **Form ID:** used in the page's HTML and to group leads, e.g. `comedy-enquiry`. Leave it alone once the form is in
+  use: earlier leads keep the ID they were sent with.
+- **Fields**, in order. Each has a label, a **Field ID** (the name its answer is stored under; leave it empty and one
+  is made from the label) and whether it's required:
+
+  | Field | Notes |
+  |---|---|
+  | Single line | Choose what it's for (name, first name, company, phone, website...) so browsers can fill it in |
+  | Email | Every form needs one required Email field, so we can reply |
+  | Web address | Must be a real address; `https://` is added if the visitor leaves it out |
+  | Paragraph | A text box; choose its height |
+  | Checkboxes | Any number of options; *required* means at least one must be ticked. Options can start ticked |
+  | Radio buttons | One choice. An option can list **package codes** (`solo, fringe`): those packages' buttons pick it |
+  | Dropdown | One choice from a list |
+  | Date | Earliest and latest date in days from today, and weekdays only |
+  | Time | Earliest and latest time |
+  | Visitor's time zone | Hidden: the visitor's browser fills it in |
+  | Step | Starts a step (home page design): its title shows in the step list, and its button goes to the next step |
+
+  Single line, email, web address, dropdown, date and time fields can be **half width**: two in a row share it.
+- **Error message:** shown when a required field is empty.
+
+Answers that break the form's own rules (a date outside its range, a weekend, a time outside its hours, the same first
+and last name) aren't refused: they're saved under **Leads → Spam**, because people filling in the form on the page
+can't send them.
+
+To make a new form, **Snippets → Forms → Add**, then add a **Form** section to a page and choose it. Leads from it
+arrive under **Leads**, filtered by its name.
 
 ## Packages
 

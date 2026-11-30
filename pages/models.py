@@ -327,9 +327,23 @@ class BasePage(Page):
                     found.append(package)
         return found
 
+    def form_classes(self):
+        """The lead forms on this page, as {form ID: form class}: the forms chosen in Form sections (Form snippets),
+        and the original hard-coded forms (leads/forms.py) while pages still use their sections."""
+        from leads.forms import FORMS
+
+        classes = {}
+        for block in self.sections():
+            if block.block_type in FORM_BLOCK_TYPES:
+                classes[FORM_BLOCK_TYPES[block.block_type]] = FORMS[FORM_BLOCK_TYPES[block.block_type]]
+            elif block.block_type == "form" and block.value.get("form") is not None:
+                form = block.value["form"]
+                classes[form.key] = form.form_class()
+        return classes
+
     def form_names(self):
-        """Names of the lead forms on this page, e.g. {"comedy-enquiry"}."""
-        return {FORM_BLOCK_TYPES[block.block_type] for block in self.sections() if block.block_type in FORM_BLOCK_TYPES}
+        """IDs of the lead forms on this page, e.g. {"comedy-enquiry"}."""
+        return set(self.form_classes())
 
     def serve(self, request, *args, **kwargs):
         # The page's lead forms post back to the page itself, like they did with Netlify Forms.
