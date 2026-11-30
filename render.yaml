@@ -50,6 +50,11 @@ services:
       # Entered by the site owner when the Blueprint is created (Resend → API Keys).
       - key: RESEND_API_KEY
         sync: false
+      # The Noun Project API key and secret, for icon search in the icon chooser (thenounproject.com/developers/apps/)
+      - key: NOUN_PROJECT_KEY
+        sync: false
+      - key: NOUN_PROJECT_SECRET
+        sync: false
 
 databases:
   - name: designbycommittee-db

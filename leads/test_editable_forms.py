@@ -81,8 +81,8 @@ class FormSectionTests(SiteTestCase):
         cms_pages.create("/", "LandingPage", {
             "title": "Forms", "slug": "forms", "design": "light",
             "body": [{"type": "form", "value": {
-                "heading": "Get a *quote*", "lead": "Tell us *more*.", "form": cls.enquiry.pk,
-                "submit_label": "Send it", "thanks_text": "Thanks!", "layout": "above",
+                "heading": '<p>Get a <span class="text-extrabold">quote</span></p>', "lead": "<p>Tell us <b>more</b>.</p>",
+                "form": cls.enquiry.pk, "submit_label": "Send it", "thanks_text": "<p>Thanks!</p>", "layout": "above",
             }}],
         }, draft=False, publish=True)
 
@@ -96,8 +96,8 @@ class FormSectionTests(SiteTestCase):
     def test_landing_page_form(self):
         html = self.client.get("/forms/").content.decode()
         self.assertIn('<section class="c-section  c-audit" id="quote"', html)
-        self.assertIn('<h2 id="quote-title">Get a <b>quote</b></h2>', html)
-        self.assertIn('<p class="c-lead">Tell us <strong>more</strong>.</p>', html)
+        self.assertIn('<h2 id="quote-title">Get a <span class="text-extrabold">quote</span></h2>', html)
+        self.assertIn('<p class="c-lead">Tell us <b>more</b>.</p>', html)
         self.assertIn('name="form-name" value="comedy-enquiry"', html)
         self.assertIn('data-error-text="Please add your name, a valid email address, and tell us what kind of act you are."', html)
         # name and email share a row; the required radio group needs one choice; package codes are on the options
@@ -109,17 +109,16 @@ class FormSectionTests(SiteTestCase):
         self.assertIn(">Send it</button>", html)
         self.assertIn("js/forms.js", html)
 
-    def test_home_page_form_with_steps(self):
+    def test_home_page_form(self):
+        """The home page's form has steps; like every Form section, it shows them as one list."""
         html = self.client.get("/").content.decode()
-        self.assertIn('data-form="steps"', html)
-        self.assertIn('<span class="step__title">Project details</span>', html)
-        self.assertIn('<span class="step__title">Appointment Confirmed</span>', html)
-        self.assertEqual(html.count("<section data-step"), 2)
-        self.assertIn(">Continue to Next Step</button>", html)
-        self.assertIn('<div class="form__pair">', html)
+        self.assertIn('id="landing-page-assessment" name="landing-page-assessment" data-form', html)
+        self.assertNotIn("data-step", html)
+        self.assertIn(">Send My Request</button>", html)
+        self.assertRegex(html, r'<div class="c-form__row">\s*<label for="landing-page-assessment-first-name">')
         self.assertRegex(html, r'type="date" id="landing-page-assessment-date" name="date" data-min-days="1" data-max-days="14" data-weekdays-only="" required')
         self.assertRegex(html, r'type="time" id="landing-page-assessment-time" name="time" min="09:00" max="18:00" required')
-        self.assertIn('id="landing-page-assessment-interests-1" name="interests" value="Discover which factors', html)
+        self.assertIn('name="interests" value="Discover which factors', html)
         self.assertIn("data-timezone", html)
 
     def test_home_page_submission(self):
@@ -176,7 +175,7 @@ class FormSectionTests(SiteTestCase):
         page = self.client.get("/forms/?error=comedy-enquiry").content.decode()
         self.assertIn("and tell us what kind of act you are.</p>", page)
         sent = self.client.get("/?sent=landing-page-assessment").content.decode()
-        self.assertRegex(sent, r'<section class="step__done" data-step-done>')
+        self.assertRegex(sent, r'<div class="c-form__thanks" data-form-thanks>')
 
     def test_editing_a_form_changes_every_page(self):
         fields = self.enquiry.fields.raw_data

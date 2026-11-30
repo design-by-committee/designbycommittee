@@ -217,3 +217,9 @@ LEAD_EMAILS_IN_BACKGROUND = True
 RENDER_API_KEY = os.environ.get("RENDER_API_KEY", "")
 RENDER_SERVICE_ID = os.environ.get("RENDER_SERVICE_ID", "")
 EDGE_HTML_MAX_AGE = int(os.environ["EDGE_HTML_MAX_AGE"]) if os.environ.get("EDGE_HTML_MAX_AGE") else None
+
+
+# The Noun Project API (icon search in the icon chooser, pages/noun_project.py). Without them the chooser only shows
+# the icon library.
+NOUN_PROJECT_KEY = os.environ.get("NOUN_PROJECT_KEY", "")
+NOUN_PROJECT_SECRET = os.environ.get("NOUN_PROJECT_SECRET", "")

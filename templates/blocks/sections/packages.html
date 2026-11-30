@@ -1,21 +1,21 @@
-{% load site_tags %}
-<section class="c-section {{ background_class }}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+{% load wagtailcore_tags site_tags %}
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap">
     {% if value.packages|length == 1 and value.lead %}
       {# One package: the heading and introduction on the left, the card on the right #}
       <div class="c-package-single">
         <div>
-          <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
+          <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
           <div class="c-prose">{{ value.lead }}</div>
         </div>
         {% include "blocks/sections/package_cards.html" with single=True %}
       </div>
     {% else %}
-      <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
+      <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
       {% if value.lead %}<div class="c-prose c-packages__lead">{{ value.lead }}</div>{% endif %}
       {% include "blocks/sections/package_cards.html" %}
     {% endif %}
 
-    {% if value.fine_print %}<p class="c-fineprint">{{ value.fine_print|markup }}</p>{% endif %}
+    {% if value.fine_print %}<p class="c-fineprint">{{ value.fine_print|inline_richtext }}</p>{% endif %}
   </div>
 </section>

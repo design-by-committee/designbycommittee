@@ -1,0 +1,47 @@
+{% load i18n wagtailadmin_tags %}
+{% comment %}
+  The icon chooser's results (pages/wagtail_hooks.py): the library's icons as a grid, recently used first, then, when
+  searching, icons from the Noun Project. Choosing a Noun Project icon saves it into the library and puts it in the
+  field. Links with data-chooser-modal-choice are opened by the chooser modal, which then closes with the choice.
+{% endcomment %}
+{% if noun_project_error %}<p class="help-block help-warning" role="alert">{{ noun_project_error }}</p>{% endif %}
+
+{% if results %}
+  <h2 class="icon-chooser__heading">{% if is_searching %}In the icon library{% else %}Icon library{% endif %}</h2>
+  <ul class="icon-chooser">
+    {% for icon in results %}
+      <li>
+        <a class="icon-chooser__choice" href="{% url chosen_url_name icon.pk %}" data-chooser-modal-choice title="{{ icon.name }}">
+          {{ icon.html }}
+          <span class="icon-chooser__name">{{ icon.name }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "wagtailadmin/shared/pagination_nav.html" with items=results linkurl=results_pagination_url %}
+{% elif is_searching %}
+  <p role="alert">No icons in the library match “{{ search_query }}”.</p>
+{% else %}
+  <p>The icon library is empty. Search above to find icons in the Noun Project.</p>
+{% endif %}
+
+{% if is_searching %}
+  <h2 class="icon-chooser__heading">From the Noun Project</h2>
+  {% if not noun_project_configured %}
+    <p class="help-block help-info">To search the Noun Project, add the API key and secret as the NOUN_PROJECT_KEY and NOUN_PROJECT_SECRET environment variables.</p>
+  {% elif noun_project_icons %}
+    <p class="help-block">Choosing one adds it to the icon library.</p>
+    <ul class="icon-chooser">
+      {% for icon in noun_project_icons %}
+        <li>
+          <a class="icon-chooser__choice" href="{{ icon.import_url }}" data-chooser-modal-choice title="{{ icon.name }}{% if icon.creator %} by {{ icon.creator }}{% endif %}">
+            <img src="{{ icon.thumbnail }}" alt="" width="42" height="42" loading="lazy">
+            <span class="icon-chooser__name">{{ icon.name }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif not noun_project_error %}
+    <p>No Noun Project icons match “{{ search_query }}”.</p>
+  {% endif %}
+{% endif %}

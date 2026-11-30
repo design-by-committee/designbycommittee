@@ -9,6 +9,7 @@ from django.views.static import serve
 
 from core.cache import cache_publicly
 from core.storage import is_hashed_rendition
+from pages.blocks import plain_text
 
 ONE_YEAR = 60 * 60 * 24 * 365
 MEDIA_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'"
@@ -118,8 +119,9 @@ def llms_txt(request):
             details = "; ".join(filter(None, [package.audience, package.timeframe, *package.feature_list]))
             lines.append(f"- {package.name} ({price}): {details}")
         for block in page.blocks_of_type("packages"):
-            if block["fine_print"]:
-                lines += ["", " ".join(block["fine_print"].split())]
+            fine_print = plain_text(block["fine_print"])
+            if fine_print:
+                lines += ["", fine_print]
         lines += ["", f"Quotes: {page.get_full_url(request)}#quote", ""]
 
     response = HttpResponse("\n".join(lines).rstrip() + "\n", content_type="text/markdown; charset=utf-8")

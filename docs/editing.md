@@ -6,7 +6,7 @@ How to change designbycommitt.ee in the Wagtail admin. Sign in at https://design
 
 | Page | Address | Page type |
 |---|---|---|
-| Home | `/` | Home page: the original agency design |
+| Home | `/` | Home page, **Light** design |
 | Websites for comedians | `/comedy/` | Landing page: full-width sections |
 | Edinburgh Fringe 2027 websites | `/edfringe/` | Landing page, for visitors from the Fringe services directory |
 | Comedy venue websites | `/comedy-venue-websites/` | Landing page |
@@ -20,9 +20,16 @@ Open **Pages** in the left menu, then click a page title to edit it.
 
 ### Change text or images
 
-1. Open the page. Its content is a list of **sections** (blocks) under **Body**.
-2. Click a section to expand it and edit its fields.
+1. Open the page. Its content is a list of **sections** under **Sections**, each named by its type and its heading
+   (e.g. **Packages and prices** Packages and prices). They open folded, so the whole page fits on screen.
+2. Click a section to open it and edit its fields. Each section starts with its heading, then its content.
 3. Click **Preview** (top right) to check it, then **Publish**. **Save draft** keeps your changes unpublished.
+
+The **outline** (the arrow at the top right of the editor, under the page's icons) lists every section by its
+heading, with its items underneath (cards, steps, questions...). Click one to jump to it.
+
+A section's **settings** sit behind the cog in its header: its **Anchor** and **Background**, and for some
+sections a layout choice (text alignment, number of columns, where a form's introduction goes).
 
 Every published version is kept: **History** (the clock icon) shows earlier versions, and you can compare or restore them.
 Changes Claude makes from the command line appear there as **Claude (command line)**, usually as drafts for you to
@@ -35,31 +42,25 @@ review and publish. Its changes to testimonials, settings, images, users and oth
 - **Move:** drag a section by its handle, or use the up/down arrows in its header.
 - **Remove:** use the bin icon in the section's header.
 
-### Bold and extra bold text
+### Formatting text
 
-Headings and intro paragraphs on the home page have two emphasis buttons in the toolbar: **B** (bold) and **XB**
-(extra bold). They give the heavier weights used in the design, e.g. “Accelerate Growth” in the home page heading.
+Text that runs longer than a line is edited in a text box with a small toolbar: select words and use **B** (bold),
+*I* (italic) or the link button, or the usual shortcuts (⌘B, ⌘I, ⌘K). Longer texts (FAQ answers, case study text,
+points with screenshots, Text sections) also have lists, and Text sections subheadings. Links can go to a page, a
+section on the page (`#quote`), an email address, a phone number or any web address.
 
-### Bold, italic and links in landing page text
+**Headings** have one button, **B**: select the words to show in extra bold, e.g. “*What agents need* from your
+store”. That is the design's emphasis in both the light and dark designs.
 
-Text fields on landing pages (introductions, small print, captions, card, step and checklist text, FAQ answers,
-case study text, footnotes, thank-you messages) take a little formatting, typed straight into the field:
-
-| Type | Shows |
-|---|---|
-| `*words*` or `**words**` | **bold** |
-| `_words_` | *italic* |
-| `[link text](https://example.com/)` | a link (also `/page/`, `#anchor`, `mailto:` and `tel:`) |
-
-Anything else that looks like HTML shows as typed. Search engines get FAQ answers without the markers. Headings keep
-their own rule (see Light and dark design below): `*starred*` words in a heading are extra bold.
+Short fields (button text, badges, the address in a browser frame) are single lines without formatting.
 
 ### Links to a section on the same page
 
-Sections have an optional **Anchor** field. A section with anchor `packages` can be linked to as `#packages` from
-buttons and header links. Keep the existing anchors in place:
+Every section can be linked to as `#` plus its **anchor**, from buttons and header links. The anchor is in the
+section's settings (the cog). Leave it empty and it's made from the heading: “Why work with Committee” becomes
+`#why-work-with-committee`. Type one to keep it the same when the heading changes. Keep the existing anchors in place:
 
-- Home: `grow` and `contact` (the layout also uses these for spacing and centring)
+- Home: `grow` and `contact`
 - Comedy: `fringe`, `packages`, `work`, `about`, `faq` and `quote` (header links and buttons point at them)
 - Edinburgh Fringe: `dates`, `packages`, `work`, `faq` and `quote`
 - Venues and Europe: `packages`, `work`, `faq` and `quote`; the guide: `include`, `cost`, `faq` and `quote`
@@ -74,45 +75,36 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 
 ## Section types
 
-**Home page** (agency design):
+Every page, the home page included, is built from the same sections. Click **+** between two sections to add one:
+the list is grouped (Opening, Text and lists, Proof, Pricing and questions, Forms, Shared) and describes each section
+when you point at it.
 
 | Section | Use it for |
 |---|---|
-| Hero with moped illustration | The opening heading, intro and button |
-| Centred heading and text | A heading with an intro paragraph, optionally with an arrow link |
-| Illustrated feature | Heading, piggy illustration (left or right), intro and bullet points |
-| Centred button | A single call-to-action button |
-| Testimonial carousel | Pick testimonials to show (a slider on phones) |
-| Form | A form from **Snippets → Forms** (see Forms below). A form with Steps shows one step at a time |
+| **Hero** | The heading at the top of the page, an introduction, one or two buttons and small print. Beside it (optional): a **screenshot** in a browser frame (with an optional phone screenshot and an “Edit show” or “Add review” editor mockup), a **sample report** (rows marked done, needs work or not started) or an **illustration** (the moped, detective, champion or laptop piggy) |
+| **Text** | Free text with subheadings, lists and links, an optional photo beside it and an optional button. Can be centred (settings) |
+| **Columns** | Short points side by side, each with a title, text, and an optional picture and link. Give the columns a **card colour** to show them as cards with a coloured top edge (e.g. /comedy/'s “Who we build for”). Optional testimonial underneath |
+| **Icon grid** | Short items, each with an icon (see Icons below), a title and text, in two or three columns, with optional text under the grid |
+| **Checklist with illustration** | A list beside a piggy illustration (detective, champion or laptop), on the left or right, with an optional button. Start an item with a few bold words to give it a title |
+| **Points with screenshots** | Short points, each with a screenshot in a browser frame, alternating sides (e.g. the guide's “The essentials”) |
+| **Numbered steps** | A process, numbered automatically, with an optional unnumbered extra step |
+| **Timeline with checklist** | A dated timeline next to a checklist panel with a button |
+| **Case studies** | Client projects chosen from **Snippets → Case studies**, with an optional testimonial underneath |
+| **Testimonials** | Quotes from **Snippets → Testimonials**, side by side (a row to swipe through on phones) |
+| **Packages and prices** | Pricing cards chosen from **Snippets → Packages**; on each page, mark one as featured and give it a badge. An optional introduction goes above the cards, or beside a single card |
+| **Questions (FAQ)** | Expandable questions: **shared questions** from **Snippets → Questions**, or **one-off questions** written on the page |
+| **Form** | A form from **Snippets → Forms** (see Forms below), with the introduction beside it or above it (settings) |
+| **Shared section** | Any section written once under **Snippets → Shared sections** and placed on several pages |
 
-**Landing pages** (sections design, e.g. /comedy/):
-
-| Section | Use it for |
-|---|---|
-| Hero with screenshot | Heading, intro, two buttons and a screenshot in a browser frame, with an optional phone screenshot of the same page in front of it and an optional editor mockup (“Edit show” or “Add review”). On a Light design page it is white, with *starred* words in the heading (e.g. /shopify-landing-pages/) |
-| Coloured cards | Audience cards (who you build for, what a site needs); optional quote card underneath |
-| Case studies | Client projects chosen from **Snippets → Case studies**, with an optional testimonial underneath |
-| Columns | Short points side by side, each with an optional link and an optional picture above it |
-| Timeline with checklist | A dated timeline next to a checklist panel with a button |
-| Numbered steps | A process, numbered automatically |
-| Packages and prices | Pricing cards chosen from **Snippets → Packages**; on each page, mark one as featured and give it a badge. An optional introduction goes above the cards, or beside a single card |
-| Questions (FAQ) | Expandable questions: **shared questions** from **Snippets → Questions**, or **one-off questions** written on the page |
-| Shared section | Any section written once under **Snippets → Shared sections** and placed on several pages |
-| Form | A form from **Snippets → Forms** (see Forms below), with the introduction beside it or above it |
-| Text | Free text with headings, lists and links, and an optional photo beside it (e.g. the comedy page's About section) |
-| Icon grid | Short items, each with an icon, a title and text (bold and links allowed), in two or three columns, with optional text under the grid |
-| Points with screenshots | Short points, each with a screenshot in a browser frame, alternating sides (e.g. the guide's “The essentials”) |
-| Hero with sample report | Heading, intro, two buttons and a sample report card (rows with a status: done, needs work, not started), for the Shopify AI agents page |
-| Checklist with illustration | A list of bold titles with text, beside a piggy illustration (detective, champion or laptop) |
-
-Each landing page section can have a **Light**, **Paper**, **Light blue**, **Light pink** or **Dark** background.
+**Backgrounds** (in each section's settings) are shown as swatches: **White** `#ffffff`, **Cream** `#faf6f0`,
+**Pale blue** `#f4f8fd`, **Pale pink** `#fff7f7` and **Charcoal** `#17191b` (with white text). Card colours are
+**Pink** `#ffb3b9`, **Turquoise** `#00bcb8` and **Blue** `#c1d4ee`. They're fixed so text stays readable on them.
 
 ### Light and dark design
 
-A landing page's **Design** field (at the top of the Content tab) picks its look: **Dark** (the comedy pages: dark
-header and hero) or **Light** (like the home page: white header, light sections, the home page's footer). In the
-light design, headings are set in the regular weight; put `*asterisks*` around the words to show in extra bold, e.g.
-`*What agents need* from your store`. The asterisks don't show on the page.
+A page's **Design** field (at the top of the Content tab) picks its look: **Light** (white header, headings in the
+regular weight with bold words in extra bold, the light footer: the home page and the Shopify pages) or **Dark**
+(dark header and hero: the comedy pages). New pages start with the light design.
 
 ## New landing page
 
@@ -134,9 +126,10 @@ there and every page that uses it changes, along with the structured data and `/
 | **Packages** | Packages and prices sections | Name, price, timeframe, features (see below) |
 | **Case studies** | Case studies sections | Client, description line, text, colour, screenshot and its description, link to the live site |
 | **Questions** | Questions (FAQ) sections | The question and its answer |
-| **Testimonials** | Testimonial carousels, cards and case studies | The quote and who said it |
-| **Forms** | Form sections (home page and landing pages) | The questions, their options and the error message |
+| **Testimonials** | Testimonials sections, and quote cards under case studies and columns | The quote and who said it |
+| **Forms** | Form sections | The questions, their options and the error message |
 | **Shared sections** | Shared section | A whole section of any type, e.g. *How it works (steps)* |
+| **Icons** | Icon grid items | The icon's drawing (see Icons below) |
 
 **Shared sections** are for sections that are the same everywhere, such as the numbered steps. Make one under
 **Snippets → Shared sections → Add**: give it a name (only you see it) and build the section as you would on a page.
@@ -151,8 +144,8 @@ Snippets → **Usage** (on each snippet's page) lists the pages that use it.
 
 ## Forms
 
-**Snippets → Forms.** Each form is written once and chosen in a **Form** section on any page: the home page and the
-landing pages each show it in their own design. Edit a form and every page that uses it changes. The words around the
+**Snippets → Forms.** Each form is written once and chosen in a **Form** section on any page. Edit a form and every
+page that uses it changes. The words around the
 form (heading, introduction, button text and thank-you message) belong to the section, so each page can have its own.
 
 A form has:
@@ -175,7 +168,7 @@ A form has:
   | Date | Earliest and latest date in days from today, and weekdays only |
   | Time | Earliest and latest time |
   | Visitor's time zone | Hidden: the visitor's browser fills it in |
-  | Step | Starts a step (home page design): its title shows in the step list, and its button goes to the next step |
+  | Step | Groups the questions that follow. Form sections show all of a form's questions as one list |
 
   Single line, email, web address, dropdown, date and time fields can be **half width**: two in a row share it.
 - **Error message:** shown when a required field is empty.
@@ -214,10 +207,29 @@ previews, search engines and `/llms.txt` see the price. Write the words around i
 
 **Snippets → Testimonials.** A testimonial is written once and used wherever it's chosen:
 
-- The **quote** is used in the home page carousel.
-- The **short quote** (optional) is used in quote cards on landing pages.
-- **Card colour** is the name card's background in the carousel.
-- The **logo** shows at 60×60 pixels. SVG works best.
+- The **quote** is used in Testimonials sections.
+- The **short quote** (optional) is used in the quote cards under case studies and columns.
+- The **logo** shows at 56×56 pixels. SVG works best.
+
+## Icons
+
+**Snippets → Icons** is the icon library: every icon the Icon grids can use, with a preview. It starts with the
+site's 19 line icons.
+
+To choose an icon, click the icon field in an Icon grid item. The chooser shows the library as a grid, the icons used
+most recently first. Type in the search box to find one by name or keyword; the chooser also shows matching icons
+from **the Noun Project** underneath. Click one of those and it's added to the library (with its name and creator)
+and put in the field. Next time it's in the library, so it's chosen without going back to the Noun Project.
+
+Icons always take the section's colours: whatever colours an icon had, it's drawn in the text colour, like the line
+icons. Line-style Noun Project icons match the built-in ones best, so the search shows those.
+
+You can also add an icon by hand: **Snippets → Icons → Add icon**, give it a name and paste its SVG code. Anything
+in the SVG that isn't a shape (scripts, styles, text, embedded images) is removed when it's saved.
+
+Searching the Noun Project needs the API key and secret as the `NOUN_PROJECT_KEY` and `NOUN_PROJECT_SECRET`
+environment variables (on Render: the service's **Environment** page). Without them the chooser says so and shows
+only the library.
 
 ## Leads (form submissions)
 

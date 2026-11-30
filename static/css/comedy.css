@@ -1671,3 +1671,115 @@
     padding: 0.85em 2em 0.65em;
   }
 }
+
+/** hero with an illustration beside the heading (e.g. the home page's moped piggy) **/
+.c-hero__art {
+  display: flex;
+  justify-content: center;
+
+  & img,
+  & .moped {
+    position: static;      /* small.css and medium.css place the old home page's moped absolutely */
+    transform: none;
+    width: min(100%, 520px);
+    height: auto;
+    max-height: none;
+  }
+
+  & img {
+    width: min(80%, 340px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .c-hero__art .moped :is(.wheel-1, .wheel-2) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 2s linear infinite;
+  }
+}
+
+/** text section: centred heading and text (e.g. the home page's introductions) **/
+.c-text--centre {
+  text-align: center;
+
+  & h2 {
+    margin-inline: auto;
+  }
+
+  & .c-prose {
+    max-width: 40em;
+    margin-inline: auto;
+  }
+
+  & .c-actions {
+    justify-content: center;
+  }
+}
+
+.c-prose + .c-actions,
+.c-checklist__items + .c-actions {
+  margin-top: 2rem;
+}
+
+/** columns shown as coloured cards: pictures sit inside the card **/
+.c-card .c-why__image {
+  border-radius: 8px;
+}
+
+/** checklist with the illustration on the right on wide screens **/
+.c-checklist--right {
+  @media (width >= 56em) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+
+    & .c-checklist__image {
+      order: 1;
+    }
+  }
+}
+
+/** testimonials: quote cards side by side; on phones a row to swipe through **/
+.c-testimonials {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(16rem, 85%);
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+
+  @media (width >= 56em) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  & .c-quote-card {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-top: 0;
+    padding: 2rem 1.75rem 1.75rem;
+    border-radius: 20px;
+    background: #fff;
+    text-align: left;
+    box-shadow: 0 0 0 1px rgb(53 57 60 / 0.08), 0 20px 40px -30px rgb(0 0 0 / 0.35);
+  }
+
+  & blockquote p {
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.6;
+    max-width: none;
+  }
+
+  @media (width >= 56em) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.c-dark .c-testimonials .c-quote-card {
+  color: var(--color-text);
+}

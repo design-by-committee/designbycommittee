@@ -291,17 +291,12 @@ class SiteSettings(BaseSiteSetting):
 
 @register_snippet
 class Testimonial(index.Indexed, models.Model):
-    """A client quote, written once and used in the home page carousel and in quote cards."""
-
-    class CardColour(models.TextChoices):
-        SOFT_PINK = "soft-pink", "Soft pink"
-        TURQUOISE = "turquoise", "Turquoise"
-        LIGHT_GREY = "light-grey", "Light grey"
+    """A client quote, written once and used in Testimonials sections and in quote cards."""
 
     quote = models.TextField(help_text="The full quote, without quotation marks.")
     short_quote = models.TextField(
         blank=True,
-        help_text="Optional shorter version for quote cards on landing pages. Without quotation marks.",
+        help_text="Optional shorter version for the quote cards under case studies and columns. Without quotation marks.",
     )
     name = models.CharField(max_length=255)
     role = models.CharField(max_length=255, help_text="E.g. Co-Founder")
@@ -314,19 +309,12 @@ class Testimonial(index.Indexed, models.Model):
         related_name="+",
         help_text="Square logo or photo, shown at 60×60. SVG works best.",
     )
-    card_colour = models.CharField(
-        max_length=20,
-        choices=CardColour.choices,
-        default=CardColour.SOFT_PINK,
-        help_text="Background of the name card in the home page carousel.",
-    )
 
     panels = [
         FieldPanel("quote"),
         FieldPanel("short_quote"),
         MultiFieldPanel([FieldPanel("name"), FieldPanel("role"), FieldPanel("company")], heading="Who said it"),
         FieldPanel("logo"),
-        FieldPanel("card_colour"),
     ]
 
     search_fields = [

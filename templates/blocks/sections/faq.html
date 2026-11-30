@@ -1,8 +1,8 @@
-{% load site_tags %}
-<section class="c-section {{ background_class }}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+{% load wagtailcore_tags site_tags %}
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap c-faq">
     <div>
-      <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
+      <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
       {% if value.lead %}<p class="c-lead">{{ value.lead|inline_richtext }}</p>{% endif %}
     </div>
 
@@ -11,7 +11,7 @@
         <details>
           <summary>{{ question.question }}</summary>
           {# A blank line in an answer starts a new paragraph; a single line break becomes <br>. #}
-          {{ question.answer|markup_paragraphs }}
+          {{ question.answer|richtext }}
         </details>
       {% endif %}{% endwith %}{% endfor %}
     </div>

@@ -1,0 +1,27 @@
+{% load wagtailimages_tags site_tags %}
+{% comment %}
+  Quotes side by side on wide screens; on phones a row to swipe through (CSS scroll snap).
+{% endcomment %}
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
+  <div class="c-wrap">
+    <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+    {% if value.lead %}<p class="c-lead c-lead--wide">{{ value.lead|inline_richtext }}</p>{% endif %}
+
+    <div class="c-testimonials">
+      {% for testimonial in value.testimonials %}{% if testimonial %}
+        <figure class="c-quote-card">
+          <blockquote>
+            <p>“{{ testimonial.quote }}”</p>
+          </blockquote>
+          <figcaption>
+            {% if testimonial.logo %}{% image testimonial.logo fill-112x112 format-webp preserve-svg alt="" width="56" height="56" loading="lazy" decoding="async" %}{% endif %}
+            <span>
+              <span class="c-quote-card__name">{{ testimonial.name }}</span>
+              <span class="c-quote-card__role">{{ testimonial.role }}, {{ testimonial.company }}</span>
+            </span>
+          </figcaption>
+        </figure>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+</section>

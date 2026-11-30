@@ -4,14 +4,16 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.core.exceptions import ValidationError
 from django.db import models
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
-from wagtail.fields import StreamField
+from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Page
 from wagtail.search import index
 from wagtail.snippets.models import register_snippet
 
 from core.cache import cache_privately, cache_publicly, is_public_request
 
-from .blocks import AGENCY_BLOCKS, FORMAT_HELP, SECTION_BLOCKS, SHAREABLE_BLOCKS, LinkBlock
+from core.widgets import SwatchSelect
+
+from .blocks import CARD_COLOURS, PROSE, SECTION_BLOCKS, SHAREABLE_BLOCKS, LinkBlock, plain_text
 
 
 CURRENCY_SYMBOLS = {"EUR": "€", "GBP": "£", "USD": "$"}
@@ -110,15 +112,15 @@ class CaseStudy(index.Indexed, models.Model):
     """A client project, written once and chosen in the "Case studies" sections of any page."""
 
     class Colour(models.TextChoices):
-        PINK = "pink", "Pink"
-        TEAL = "teal", "Teal"
-        BLUE = "blue", "Blue"
+        PINK = "pink", "Pink (#ffb3b9)"
+        TEAL = "teal", "Turquoise (#00bcb8)"
+        BLUE = "blue", "Blue (#c1d4ee)"
 
     title = models.CharField(max_length=120, help_text="The client, e.g. Mad Cow Comedy")
     meta = models.CharField(
         "Description line", max_length=255, blank=True, help_text="E.g. Weekly English-language stand-up in Utrecht"
     )
-    text = models.TextField(help_text="What we did and what changed for them. " + FORMAT_HELP)
+    text = RichTextField(features=PROSE, help_text="What we did and what changed for them.")
     colour = models.CharField(max_length=10, choices=Colour.choices, default=Colour.PINK)
     screenshot = models.ForeignKey(
         "wagtailimages.Image",
@@ -135,7 +137,15 @@ class CaseStudy(index.Indexed, models.Model):
     link_url = models.URLField("Link", blank=True, help_text="The live site, e.g. https://madcowcomedy.nl/")
 
     panels = [
-        MultiFieldPanel([FieldPanel("title"), FieldPanel("meta"), FieldPanel("text"), FieldPanel("colour")], heading="Card"),
+        MultiFieldPanel(
+            [
+                FieldPanel("title"),
+                FieldPanel("meta"),
+                FieldPanel("text"),
+                FieldPanel("colour", widget=SwatchSelect(swatches={value: swatch for value, _, swatch in CARD_COLOURS})),
+            ],
+            heading="Card",
+        ),
         MultiFieldPanel([FieldPanel("screenshot"), FieldPanel("screenshot_alt")], heading="Screenshot"),
         MultiFieldPanel([FieldPanel("link_text"), FieldPanel("link_url")], heading="Link to the live site"),
     ]
@@ -158,9 +168,7 @@ class Question(index.Indexed, models.Model):
     """
 
     question = models.CharField(max_length=255)
-    answer = models.TextField(
-        help_text="Leave a blank line to start a new paragraph. Prices: {solo.price}, {solo.pounds}. " + FORMAT_HELP
-    )
+    answer = RichTextField(features=PROSE, help_text="Prices: {solo.price}, {solo.pounds}.")
 
     panels = [FieldPanel("question"), FieldPanel("answer")]
     search_fields = [index.SearchField("question"), index.SearchField("answer"), index.AutocompleteField("question")]
@@ -169,8 +177,68 @@ class Question(index.Indexed, models.Model):
         ordering = ["question"]
 
     def __str__(self):
-        answer = " ".join(self.answer.split())
+        answer = plain_text(self.answer)
         return f"{self.question} ({answer[:50]}…)" if len(answer) > 50 else f"{self.question} ({answer})"
+
+
+class Icon(index.Indexed, models.Model):
+    """An icon for Icon grid sections: one of the built-in line icons, one from the Noun Project, or a pasted SVG.
+
+    The SVG is cleaned when the icon is saved (pages/icons.py): only shapes are kept, drawn in the text colour.
+    Registered in the admin by pages/wagtail_hooks.py, with a chooser that shows the icons and searches the Noun Project.
+    """
+
+    class Source(models.TextChoices):
+        BUILT_IN = "built_in", "Built in"
+        NOUN_PROJECT = "noun_project", "The Noun Project"
+        UPLOAD = "upload", "Pasted SVG"
+
+    name = models.CharField(max_length=120, help_text="What it shows, e.g. Calendar. Used to find it in the chooser.")
+    keywords = models.CharField(max_length=255, blank=True, help_text="Other words to find it by, e.g. date, event.")
+    svg = models.TextField(
+        "SVG",
+        help_text="The icon’s SVG code. It’s cleaned when saved: only shapes are kept, drawn in the text colour.",
+    )
+    source = models.CharField(max_length=20, choices=Source.choices, default=Source.UPLOAD, editable=False)
+    noun_project_id = models.CharField(max_length=20, blank=True, editable=False)
+    creator = models.CharField(max_length=255, blank=True, help_text="Who drew it, for credits. Optional.")
+    last_used_at = models.DateTimeField(null=True, blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    panels = [FieldPanel("name"), FieldPanel("keywords"), FieldPanel("svg"), FieldPanel("creator")]
+    search_fields = [
+        index.SearchField("name"),
+        index.SearchField("keywords"),
+        index.AutocompleteField("name"),
+        index.AutocompleteField("keywords"),
+    ]
+
+    class Meta:
+        ordering = [models.F("last_used_at").desc(nulls_last=True), "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["noun_project_id"], condition=~models.Q(noun_project_id=""), name="unique_noun_project_icon"
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        from .icons import clean_svg
+
+        self.svg = clean_svg(self.svg)
+
+    def save(self, *args, **kwargs):
+        from .icons import clean_svg
+
+        self.svg = clean_svg(self.svg)
+        super().save(*args, **kwargs)
+
+    def html(self, css_class="c-icon__svg", size=24):
+        from .icons import render
+
+        return render(self.svg, css_class, size)
 
 
 @register_snippet
@@ -353,26 +421,26 @@ class BasePage(Page):
         return cache_privately(response)
 
 
-class HomePage(BasePage):
-    """The home page, in the original agency design."""
+class SectionPage(BasePage):
+    """A page built from full-width sections (pages/blocks.py), with a header of links and a button.
 
-    body = StreamField(AGENCY_BLOCKS, blank=True, use_json_field=True)
+    The home page and the landing pages are both section pages, so any section can go on any page.
+    """
 
-    content_panels = Page.content_panels + [FieldPanel("body")]
+    class Design(models.TextChoices):
+        LIGHT = "light", "Light: white header, regular-weight headings (the home page and Shopify pages)"
+        DARK = "dark", "Dark: dark header and hero (the comedy pages)"
 
-    parent_page_types = ["wagtailcore.Page"]
-    subpage_types = ["pages.LandingPage"]
-    max_count = 1
-
-    template = "pages/home_page.html"
-
-
-class LandingPage(BasePage):
-    """A landing page built from full-width sections, such as /comedy/."""
-
+    design = models.CharField(
+        max_length=10,
+        choices=Design.choices,
+        default=Design.LIGHT,
+        help_text="Bold words in headings show in extra bold in both designs.",
+    )
     header_links = StreamField(
         [("link", LinkBlock(label="Link"))],
         blank=True,
+        collapsed=True,
         use_json_field=True,
         verbose_name="Header links",
         help_text="Links in the page header, usually to sections on this page (#packages).",
@@ -384,20 +452,8 @@ class LandingPage(BasePage):
         use_json_field=True,
         verbose_name="Header button",
     )
-    body = StreamField(SECTION_BLOCKS, blank=True, use_json_field=True)
-
-    class Design(models.TextChoices):
-        DARK = "dark", "Dark header and hero (the comedy pages)"
-        LIGHT = "light", "Light, like the home page (the Shopify AI agents page)"
-
-    design = models.CharField(
-        max_length=10,
-        choices=Design.choices,
-        default=Design.DARK,
-        help_text="The light design shows *starred* words in headings in extra bold.",
-    )
-
-    html_lang = "en-GB"
+    # collapsed: the page opens as a list of its sections, each named by its heading; click one to edit it
+    body = StreamField(SECTION_BLOCKS, blank=True, collapsed=True, use_json_field=True, verbose_name="Sections")
 
     content_panels = Page.content_panels + [
         FieldPanel("design"),
@@ -405,7 +461,26 @@ class LandingPage(BasePage):
         FieldPanel("body"),
     ]
 
+    class Meta:
+        abstract = True
+
+
+class HomePage(SectionPage):
+    """The home page."""
+
+    parent_page_types = ["wagtailcore.Page"]
+    subpage_types = ["pages.LandingPage"]
+    max_count = 1
+
+    template = "pages/section_page.html"
+
+
+class LandingPage(SectionPage):
+    """A landing page, such as /comedy/."""
+
+    html_lang = "en-GB"
+
     parent_page_types = ["pages.HomePage"]
     subpage_types = []
 
-    template = "pages/landing_page.html"
+    template = "pages/section_page.html"

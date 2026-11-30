@@ -1,0 +1,1 @@
+<label class="swatch-select__option"{% if widget.attrs.id %} for="{{ widget.attrs.id }}"{% endif %}>{% include "django/forms/widgets/input.html" %}<span class="swatch-select__chip{% if not widget.swatch %} swatch-select__chip--none{% endif %}"{% if widget.swatch %} style="background-color: {{ widget.swatch }}"{% endif %} aria-hidden="true"></span> {{ widget.label }}</label>

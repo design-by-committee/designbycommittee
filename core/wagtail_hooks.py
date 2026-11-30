@@ -1,17 +1,19 @@
-"""Rich text styles that match the site's CSS: "Bold" and "Extra bold" emphasis.
+"""Admin customisations: the headings' "Bold" button and the admin stylesheet.
 
-The design marks emphasis with <span class="text-bold"> (700) and <span class="text-extrabold"> (800) rather
-than <b>, so these are registered as their own Draftail inline styles.
+Headings mark their key words with <span class="text-extrabold"> (weight 800, the design's emphasis) rather than <b>,
+so that style is registered as its own Draftail inline style. Its toolbar button is a plain "B": in a heading, bold
+means the design's extra bold.
 """
 
+from django.templatetags.static import static
+from django.utils.html import format_html
 from wagtail import hooks
 from wagtail.admin.rich_text.converters.html_to_contentstate import InlineStyleElementHandler
 from wagtail.admin.rich_text.editors.draftail import features as draftail_features
 
 EMPHASIS_STYLES = [
     # (feature name, Draftail style type, toolbar label, description, CSS class)
-    ("text-bold", "TEXT_BOLD", "B", "Bold", "text-bold"),
-    ("text-extrabold", "TEXT_EXTRABOLD", "XB", "Extra bold", "text-extrabold"),
+    ("text-extrabold", "TEXT_EXTRABOLD", "B", "Bold (the design’s extra bold)", "text-extrabold"),
 ]
 
 
@@ -22,7 +24,8 @@ def register_emphasis_features(features):
             "draftail",
             feature_name,
             draftail_features.InlineStyleFeature(
-                {"type": style_type, "label": label, "description": description},
+                # style: how the words look in the editor
+                {"type": style_type, "label": label, "description": description, "style": {"fontWeight": "800"}},
             ),
         )
         features.register_converter_rule(
@@ -35,3 +38,8 @@ def register_emphasis_features(features):
                 },
             },
         )
+
+
+@hooks.register("insert_global_admin_css")
+def admin_css():
+    return format_html('<link rel="stylesheet" href="{}">', static("css/admin.css"))

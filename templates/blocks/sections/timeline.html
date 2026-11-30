@@ -1,15 +1,15 @@
-{% load site_tags %}
-<section class="c-section {{ background_class }} c-fringe"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+{% load wagtailcore_tags site_tags %}
+<section class="c-section {{ background_class }} c-fringe" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap c-fringe__inner">
     <div>
-      <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-      {% if value.lead %}<p class="c-lead">{{ value.lead|markup }}</p>{% endif %}
+      <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+      {% if value.lead %}<p class="c-lead">{{ value.lead|inline_richtext }}</p>{% endif %}
 
       <ol class="c-timeline">
         {% for step in value.timeline %}
           <li>
             <span class="c-timeline__when">{{ step.when }}</span>
-            <span class="c-timeline__what">{{ step.what|markup }}</span>
+            <span class="c-timeline__what">{{ step.what|inline_richtext }}</span>
           </li>
         {% endfor %}
       </ol>
@@ -19,12 +19,12 @@
       <h3>{{ value.panel_heading }}</h3>
       <ul class="c-checks">
         {% for item in value.panel_items %}
-          <li>{{ item|markup }}</li>
+          <li>{{ item|inline_richtext }}</li>
         {% endfor %}
       </ul>
       <a href="{{ value.panel_button.url }}" class="btn btn-prim"{% if value.panel_button_package %} data-package="{{ value.panel_button_package }}"{% endif %}>{{ value.panel_button.text }}</a>
     </div>
   </div>
 
-  {% if value.footnote %}<p class="c-wrap c-fringe__local">{{ value.footnote|markup }}</p>{% endif %}
+  {% if value.footnote %}<p class="c-wrap c-fringe__local">{{ value.footnote|inline_richtext }}</p>{% endif %}
 </section>

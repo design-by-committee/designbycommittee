@@ -1,9 +1,25 @@
-"""Line icons for Icon grid sections: 24×24, drawn with a 2px round stroke in the current text colour."""
+"""Icons for Icon grid sections: the Icon library (Snippets → Icons), how icons are cleaned and how they're drawn.
 
-from django.utils.html import format_html
+Icons are stored as SVG. Whatever their source (the built-in line icons below, the Noun Project, or an SVG pasted in
+the admin), an icon is cleaned before it's saved: only shapes and their geometry are kept (no scripts, styles, text,
+links or embedded images), and every colour becomes the text colour (currentColor), so icons take the section's
+colours like the built-in ones do.
+"""
+
+import re
+
+from defusedxml import ElementTree
+from django.core.exceptions import ValidationError
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
-ICONS = {
+SVG_NS = "http://www.w3.org/2000/svg"
+
+# The original line icons: 24×24, drawn with a 2px round stroke in the current text colour. Migration 0022 adds them
+# to the Icon library ({key: (name, SVG shapes)}).
+BUILT_IN_ATTRS = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+
+BUILT_IN = {
     "calendar": ("Calendar", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
     "calendar-x": (
         "Calendar with a cross",
@@ -60,14 +76,90 @@ ICONS = {
     ),
 }
 
-CHOICES = [(name, label) for name, (label, _) in ICONS.items()]
+
+def built_in_svg(key):
+    name, shapes = BUILT_IN[key]
+    return f'<svg xmlns="{SVG_NS}" viewBox="0 0 24 24" {BUILT_IN_ATTRS}>{shapes}</svg>'
 
 
-def icon_svg(name):
-    """The icon as inline SVG, hidden from screen readers (its title next to it says what it means)."""
-    paths = ICONS.get(name, ICONS["star"])[1]
-    return format_html(
-        '<svg class="c-icon__svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" '
-        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{}</svg>',
-        mark_safe(paths),  # noqa: S308  (constant SVG markup from this module)
-    )
+# Cleaning --------------------------------------------------------------------------------------------------------------
+
+SHAPES = {"g", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
+GEOMETRY = {
+    "d", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "width", "height", "points", "transform",
+    "fill-rule", "clip-rule", "opacity", "fill-opacity", "stroke-opacity", "stroke-width", "stroke-linecap",
+    "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset",
+}
+PAINT = {"fill", "stroke"}
+ROOT = {"viewBox", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"}
+VIEWBOX = re.compile(r"^[-\d.eE]+(?:[ ,]+[-\d.eE]+){3}$")
+SAFE_VALUE = re.compile(r"^[-\w.,#%() ]*$")
+
+
+def _local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def _paint(value):
+    """Colours become the text colour; "none" stays, so outlines stay outlines."""
+    return "none" if value.strip().lower() == "none" else "currentColor"
+
+
+def _attrs(element, allowed):
+    out = []
+    for name, value in element.attrib.items():
+        name = _local(name)
+        if name in PAINT:
+            out.append((name, _paint(value)))
+        elif name in allowed and SAFE_VALUE.match(value) and "url" not in value.lower():
+            out.append((name, value))
+    return "".join(f' {name}="{escape(value)}"' for name, value in out)
+
+
+def _children(element):
+    parts = []
+    for child in element:
+        tag = _local(child.tag)
+        if tag not in SHAPES:
+            continue  # title, text, style, script, defs, use, image, a, foreignObject...
+        inner = _children(child) if tag == "g" else ""
+        parts.append(f"<{tag}{_attrs(child, GEOMETRY)}>{inner}</{tag}>" if inner else f"<{tag}{_attrs(child, GEOMETRY)}/>")
+    return "".join(parts)
+
+
+def clean_svg(text):
+    """`text` (an SVG document) reduced to its shapes, drawn in the text colour. Raises ValidationError if it isn't an
+    SVG with at least one shape."""
+    try:
+        root = ElementTree.fromstring(str(text or "").strip().encode())
+    except Exception as error:  # defusedxml raises its own errors for entities and external references
+        raise ValidationError(f"This isn’t a valid SVG: {error}") from error
+    if _local(root.tag) != "svg":
+        raise ValidationError("This isn’t an SVG: it should start with <svg.")
+    view_box = root.get("viewBox") or ""
+    if not VIEWBOX.match(view_box.strip()):
+        width, height = root.get("width", "").rstrip("px"), root.get("height", "").rstrip("px")
+        if not (width.replace(".", "").isdigit() and height.replace(".", "").isdigit()):
+            raise ValidationError("The SVG needs a viewBox (or a width and height) so it can be scaled.")
+        view_box = f"0 0 {width} {height}"
+    shapes = _children(root)
+    if not shapes:
+        raise ValidationError("The SVG has no shapes (paths, circles, rectangles...) to draw.")
+    attrs = {"viewBox": view_box.strip()}
+    for name in ROOT - {"viewBox"}:
+        if root.get(name):
+            attrs[name] = _paint(root.get(name)) if name in PAINT else root.get(name)
+    if "fill" not in attrs and "stroke" not in attrs:
+        attrs["fill"] = "currentColor"
+    attr_html = "".join(f' {name}="{escape(value)}"' for name, value in sorted(attrs.items()) if SAFE_VALUE.match(value))
+    return f'<svg xmlns="{SVG_NS}"{attr_html}>{shapes}</svg>'
+
+
+def render(svg, css_class="c-icon__svg", size=24):
+    """A cleaned SVG as inline markup for a page: sized, hidden from screen readers (the title next to it says what it
+    means). Only cleaned SVG (Icon.svg is cleaned on save) may be passed in."""
+    svg = str(svg or "")
+    if not svg.startswith("<svg"):
+        return ""
+    opening = f'<svg class="{escape(css_class)}" width="{size}" height="{size}" aria-hidden="true" focusable="false"'
+    return mark_safe(opening + svg[len("<svg"):])  # noqa: S308  (cleaned by clean_svg before it was saved)
