@@ -1,15 +1,15 @@
-{% load wagtailimages_tags site_tags %}
-<section class="c-section {{ background_class }}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+{% load wagtailcore_tags wagtailimages_tags site_tags %}
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap">
-    <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-    {% if value.lead %}<p class="c-lead c-lead--wide">{{ value.lead|markup }}</p>{% endif %}
+    <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+    {% if value.lead %}<p class="c-lead c-lead--wide">{{ value.lead|inline_richtext }}</p>{% endif %}
 
     <div class="c-points">
       {% for point in value.points %}
         <div class="c-point">
           <div class="c-point__copy">
             <h3>{{ point.title }}</h3>
-            {{ point.text|markup_paragraphs }}
+            {{ point.text|richtext }}
           </div>
           <figure class="c-point__shot">
             <div class="c-browser c-browser--card">

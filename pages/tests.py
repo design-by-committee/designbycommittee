@@ -25,6 +25,10 @@ class SiteTestCase(TestCase):
         super().tearDownClass()
         shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
 
+    def screenshot(self):
+        """The comedy page hero's screenshot image."""
+        return self.comedy.body[0].value["visual"][0].value["screenshot"]
+
 
 class ImportTests(SiteTestCase):
     def test_pages_are_live_at_the_original_urls(self):
@@ -50,8 +54,11 @@ class RenderTests(SiteTestCase):
         self.assertContains(response, '<span class="text-extrabold">Accelerate Growth</span> with Conversion-Optimized')
         self.assertContains(response, 'id="landing-page-assessment"')
         self.assertContains(response, "Henry Flores")
-        self.assertContains(response, 'class="carousel__logo"')
+        self.assertContains(response, '<div class="c-testimonials">')
         self.assertContains(response, '<html lang="en">')
+        # The home page uses the light design of the other section pages, with the moped beside its heading
+        self.assertContains(response, '<body class="comedy c-light">')
+        self.assertContains(response, 'class="moped"')
 
     def test_comedy_page(self):
         response = self.client.get("/comedy/")
@@ -98,13 +105,13 @@ class IllustratedPointsTests(SiteTestCase):
     def test_points_with_screenshots(self):
         from pages.content_ops import apply_changes
 
-        image = self.comedy.body[0].value["screenshot"]
+        image = self.screenshot()
         apply_changes(self.comedy, [{"op": "insert", "type": "illustrated_points", "value": {
             "anchor": "include",
-            "heading": "The essentials",
+            "heading": "<p>The essentials</p>",
             "points": [{
                 "title": "A short bio",
-                "text": "First paragraph.\r\n\r\nSecond paragraph.",
+                "text": "<p>First paragraph.</p><p>Second paragraph.</p>",
                 "image": {"image": image.pk, "alt_text": "A bio page", "decorative": False},
                 "address": "yourname.com/about",
             }],
@@ -121,9 +128,9 @@ class TextPhotoTests(SiteTestCase):
     def test_text_section_with_a_photo(self):
         from pages.content_ops import apply_changes
 
-        image = self.comedy.body[0].value["screenshot"]
+        image = self.screenshot()
         apply_changes(self.comedy, [{"op": "insert", "type": "text", "value": {
-            "anchor": "about", "heading": "About Committee", "body": "<p>Hello.</p>",
+            "anchor": "about", "heading": "<p>About Committee</p>", "body": "<p>Hello.</p>",
             "image": {"image": image.pk, "alt_text": "Two live shows", "decorative": False},
         }}])
         self.comedy.save_revision().publish()
@@ -150,9 +157,12 @@ class IconGridAndPackageIntroTests(SiteTestCase):
         return self.client.get("/comedy/")
 
     def test_icon_grid(self):
+        from pages.models import Icon
+
+        qr = Icon.objects.get(name="QR code")
         response = self.edit([{"op": "insert", "type": "icon_grid", "value": {
-            "heading": "If you’re running a show", "columns": "2",
-            "items": [{"icon": "qr", "title": "A QR code for print", "text": "<p>Opens a <b>ticket page</b>.</p>"}],
+            "heading": "<p>If you’re running a show</p>", "columns": "2",
+            "items": [{"icon": qr.pk, "title": "A QR code for print", "text": "<p>Opens a <b>ticket page</b>.</p>"}],
             "footnote": '<p>See the <a href="/edfringe/">Fringe package</a>.</p>',
         }}])
         self.assertContains(response, '<ul class="c-icon-grid c-icon-grid--2">')
@@ -188,7 +198,7 @@ class HeroMockupAndColumnImageTests(SiteTestCase):
         from pages.content_ops import apply_changes
 
         self.assertContains(self.client.get("/comedy/"), '<div class="c-admin__bar">Edit show</div>')
-        apply_changes(self.comedy, [{"op": "set", "block": "screenshot_hero", "path": "editor_mockup", "value": "review"}])
+        apply_changes(self.comedy, [{"op": "set", "block": "hero", "path": "visual.0.value.editor_mockup", "value": "review"}])
         self.comedy.save_revision().publish()
         response = self.client.get("/comedy/")
         self.assertContains(response, '<div class="c-admin__bar">Add review</div>')
@@ -203,13 +213,14 @@ class HeroMockupAndColumnImageTests(SiteTestCase):
 
         apply_changes(self.comedy, [
             {"op": "set_field", "field": "design", "value": "light"},
-            {"op": "set", "block": "screenshot_hero", "path": "heading", "value": "*Landing pages* that sell"},
-            {"op": "set", "block": "screenshot_hero", "path": "show_editor_mockup", "value": False},
+            {"op": "set", "block": "hero", "path": "heading",
+             "value": '<p><span class="text-extrabold">Landing pages</span> that sell</p>'},
+            {"op": "set", "block": "hero", "path": "visual.0.value.editor_mockup", "value": ""},
         ])
         self.comedy.save_revision().publish()
         light = self.client.get("/comedy/").content.decode()
         self.assertIn('<section class="c-hero c-hero--report c-hero--shot"', light)
-        self.assertIn('<h1 id="hero-title"><b>Landing pages</b> that sell</h1>', light)
+        self.assertIn('<h1 id="hero-title"><span class="text-extrabold">Landing pages</span> that sell</h1>', light)
         self.assertIn('class="btn btn-outline"', light)
         self.assertIn('<div class="c-shot__stage c-shot__stage--plain">', light)
         self.assertNotIn("c-admin__bar", light)
@@ -218,8 +229,8 @@ class HeroMockupAndColumnImageTests(SiteTestCase):
         from pages.content_ops import apply_changes
 
         self.assertNotIn('class="c-phone"', self.client.get("/comedy/").content.decode())
-        image = self.comedy.body[0].value["screenshot"]
-        apply_changes(self.comedy, [{"op": "set", "block": "screenshot_hero", "path": "phone_screenshot",
+        image = self.screenshot()
+        apply_changes(self.comedy, [{"op": "set", "block": "hero", "path": "visual.0.value.phone_screenshot",
                                      "value": {"image": image.id, "alt_text": "The page on a phone", "decorative": False}}])
         self.comedy.save_revision().publish()
         html = self.client.get("/comedy/").content.decode()
@@ -229,8 +240,8 @@ class HeroMockupAndColumnImageTests(SiteTestCase):
     def test_column_pictures(self):
         from pages.content_ops import apply_changes
 
-        image = self.comedy.body[0].value["screenshot"]
-        apply_changes(self.comedy, [{"op": "set", "block": "columns", "path": "columns.0.image",
+        image = self.screenshot()
+        apply_changes(self.comedy, [{"op": "set", "block": "columns:2", "path": "columns.0.image",
                                      "value": {"image": image.pk, "alt_text": "A flyer and a phone", "decorative": False}}])
         self.comedy.save_revision().publish()
         response = self.client.get("/comedy/")
@@ -239,10 +250,10 @@ class HeroMockupAndColumnImageTests(SiteTestCase):
 
 
 class FaqTests(SiteTestCase):
-    def test_blank_lines_in_an_answer_start_new_paragraphs(self):
+    def test_answers_keep_their_paragraphs(self):
         faq = next(block for block in self.comedy.body if block.block_type == "faq")
         question = faq.value["questions"][0].value
-        question.answer = "First paragraph.\r\n\r\nSecond paragraph."
+        question.answer = "<p>First paragraph.</p><p>Second paragraph.</p>"
         question.save()
         response = self.client.get("/comedy/")
         self.assertContains(response, "<p>First paragraph.</p>")
@@ -603,7 +614,7 @@ class PricePlaceholderTests(SiteTestCase):
         self.comedy.search_description = "Fixed prices from {solo.price} (about {solo.pounds})."
         faq = next(block for block in self.comedy.body if block.block_type == "faq")
         question = faq.value["questions"][0].value
-        question.answer = "Solo is {solo.price}, Venue from {venue.price}. {nope.price} stays."
+        question.answer = "<p>Solo is {solo.price}, Venue from {venue.price}. {nope.price} stays.</p>"
         question.save()
         self.comedy.save_revision().publish()
 
@@ -661,7 +672,7 @@ class SharedComponentTests(SiteTestCase):
         section = self.make_shared("steps")
         self.assertContains(self.client.get("/comedy/"), "How it works")
         data = section.body.raw_data[0]
-        data["value"]["heading"] = "How we work"
+        data["value"]["heading"] = "<p>How we work</p>"
         section.body = [dict(data)]
         section.save()
         self.assertContains(self.client.get("/comedy/"), ">How we work</h2>")
@@ -697,8 +708,8 @@ class SharedComponentTests(SiteTestCase):
 
         faq = next(block for block in self.comedy.body if block.block_type == "faq")
         apply_changes(self.comedy, [{"op": "set", "block": faq.id, "path": "questions", "value": [
-            {"type": "question", "value": Question.objects.create(question="Shared?", answer="Yes, shared.").pk},
-            {"type": "custom", "value": {"question": "Only here?", "answer": "Yes, one-off."}},
+            {"type": "question", "value": Question.objects.create(question="Shared?", answer="<p>Yes, shared.</p>").pk},
+            {"type": "custom", "value": {"question": "Only here?", "answer": "<p>Yes, one-off.</p>"}},
         ]}])
         self.comedy.save_revision().publish()
         html = self.client.get("/comedy/").content.decode()
@@ -712,7 +723,7 @@ class SharedComponentTests(SiteTestCase):
         from django.contrib.auth import get_user_model
 
         self.client.force_login(get_user_model().objects.create_superuser("editor", "e@example.com", "x"))
-        for model in ("casestudy", "question", "sharedsection"):
+        for model in ("casestudy", "question", "sharedsection", "icon"):
             self.assertEqual(self.client.get(f"/admin/snippets/pages/{model}/").status_code, 200, model)
             self.assertEqual(self.client.get(f"/admin/snippets/pages/{model}/add/").status_code, 200, model)
 
@@ -725,21 +736,25 @@ class AgentReadinessPageTests(SiteTestCase):
         "slug": "shopify-ai-agents",
         "design": "light",
         "body": [
-            {"type": "report_hero", "value": {
-                "heading": "*Get your store ready* for <agents>",
-                "lead": "Agents need good data.",
+            {"type": "hero", "value": {
+                "heading": '<p><span class="text-extrabold">Get your store ready</span> for &lt;agents&gt;</p>',
+                "lead": "<p>Agents need good data.</p>",
                 "primary_button": {"text": "Request an audit", "url": "#audit"},
-                "report_title": "Agent readiness report",
-                "rows": [
-                    {"label": "Catalog eligibility", "status": "ok", "status_text": "Eligible"},
-                    {"label": "Alt text", "status": "warn", "status_text": "Needs work"},
-                ],
+                "visual": [{"type": "report", "value": {
+                    "title": "Agent readiness report",
+                    "rows": [
+                        {"label": "Catalog eligibility", "status": "ok", "status_text": "Eligible"},
+                        {"label": "Alt text", "status": "warn", "status_text": "Needs work"},
+                    ],
+                }}],
             }},
-            {"type": "illustrated_checklist", "value": {
-                "anchor": "check", "heading": "*What we* check", "illustration": "detective",
-                "items": [{"title": "Product data.", "text": "Categories and attributes."}],
+            {"type": "checklist", "value": {
+                "anchor": "check", "heading": '<p><span class="text-extrabold">What we</span> check</p>',
+                "illustration": "detective",
+                "items": ["<p><b>Product data.</b> Categories and attributes.</p>"],
             }},
-            {"type": "form", "value": {"anchor": "audit", "heading": "Request an audit", "thanks_text": "Thanks!", "form": None}},
+            {"type": "form", "value": {"anchor": "audit", "heading": "<p>Request an audit</p>", "thanks_text": "<p>Thanks!</p>",
+                                       "form": None}},
         ],
     }
 
@@ -766,10 +781,12 @@ class AgentReadinessPageTests(SiteTestCase):
         self.assertNotContains(comedy, "css/light.css")
         self.assertContains(comedy, '<header class="c-header c-dark">')
 
-    def test_starred_words_are_bold_and_other_html_is_escaped(self):
+    def test_bold_words_in_headings_are_extra_bold(self):
         response = self.client.get("/shopify-ai-agents/")
-        self.assertContains(response, '<h1 id="hero-title"><b>Get your store ready</b> for &lt;agents&gt;</h1>')
-        self.assertContains(response, "<b>What we</b> check</h2>")
+        self.assertContains(
+            response, '<h1 id="hero-title"><span class="text-extrabold">Get your store ready</span> for &lt;agents&gt;</h1>'
+        )
+        self.assertContains(response, '<span class="text-extrabold">What we</span> check</h2>')
 
     def test_report_rows_spell_out_their_status(self):
         response = self.client.get("/shopify-ai-agents/")

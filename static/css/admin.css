@@ -1,0 +1,119 @@
+/* Wagtail admin additions (core/wagtail_hooks.py) */
+
+/* Colour swatches (core/widgets.py SwatchSelect): one row of chips with their names */
+.swatch-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.swatch-select__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.swatch-select__chip {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+.swatch-select__chip--none {
+  background: repeating-linear-gradient(45deg, transparent 0 4px, rgb(0 0 0 / 0.12) 4px 5px);
+}
+
+/* the chip shows the choice; the radio button stays for keyboards and screen readers, out of sight */
+.swatch-select__option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.swatch-select__option:has(input:focus-visible) .swatch-select__chip {
+  outline: 3px solid var(--w-color-focus, #00b0b1);
+  outline-offset: 4px;
+}
+
+.swatch-select__option:has(input:checked) {
+  font-weight: 700;
+}
+
+.swatch-select__option:has(input:checked) .swatch-select__chip {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 0 3px var(--w-color-surface-page, #fff), 0 0 0 5px var(--w-color-text-link-default, #2e1f5e);
+}
+
+/* Headings and short texts in sections don't need the full-height editor */
+.Draftail-Editor .public-DraftEditor-content {
+  min-height: 2.5em;
+}
+
+/* Icon chooser and icon library (pages/wagtail_hooks.py) */
+.icon-chooser {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-chooser__heading {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.icon-chooser__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--w-color-border-furniture, #e0e0e0);
+  color: var(--w-color-text-context, #262626);
+  text-align: center;
+  text-decoration: none;
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--w-color-text-link-default, #007d7e);
+    color: var(--w-color-text-link-default, #007d7e);
+  }
+
+  & svg,
+  & img {
+    width: 42px;
+    height: 42px;
+  }
+
+  & img {
+    filter: var(--icon-chooser-thumb-filter, none);
+  }
+}
+
+.icon-chooser__name {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* Noun Project thumbnails are black PNGs: lighten them in the dark admin theme */
+.w-theme-dark .icon-chooser__choice img {
+  --icon-chooser-thumb-filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .w-theme-system .icon-chooser__choice img {
+    --icon-chooser-thumb-filter: invert(1);
+  }
+}
+
+.icon-preview-cell svg {
+  width: 32px;
+  height: 32px;
+}

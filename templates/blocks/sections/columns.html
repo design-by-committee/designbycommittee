@@ -1,17 +1,23 @@
 {% load wagtailimages_tags site_tags %}
-<section class="c-section {{ background_class }}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+{% comment %}
+  Columns with a card colour show as cards with a coloured top edge (.c-cards); without one, as plain columns (.c-why).
+{% endcomment %}
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap">
-    <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
+    <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+    {% if value.lead %}<p class="c-lead c-lead--wide">{{ value.lead|inline_richtext }}</p>{% endif %}
 
-    <div class="c-why">
+    <div class="{% if as_cards %}c-cards{% else %}c-why{% endif %}">
       {% for column in value.columns %}
-        <div class="c-why__item">
+        <div class="{% if as_cards %}c-card c-card--{{ column.colour|default:'teal' }}{% else %}c-why__item{% endif %}">
           {% if column.image %}{% srcset_image column.image width-{400,600,800} format-webp sizes="(min-width: 48em) min(360px, 30vw), calc(100vw - 48px)" class="c-why__image" loading="lazy" decoding="async" %}{% endif %}
           <h3>{{ column.title }}</h3>
-          <p>{{ column.text|markup }}</p>
-          {% if column.link.text and column.link.url %}<a href="{{ column.link.url }}" class="arrow-right">{{ column.link.text }}</a>{% endif %}
+          <p>{{ column.text|inline_richtext }}</p>
+          {% if column.link.text and column.link.url %}<a href="{{ column.link.url }}" class="arrow-right c-card__link">{{ column.link.text }}</a>{% endif %}
         </div>
       {% endfor %}
     </div>
+
+    {% include "blocks/sections/quote_card.html" with testimonial=value.testimonial %}
   </div>
 </section>

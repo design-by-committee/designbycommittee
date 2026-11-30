@@ -1,0 +1,134 @@
+{% load static wagtailimages_tags site_tags %}
+{% comment %}
+  The opening section. On a Dark design page it is dark; on a Light page it is white with the second button outlined.
+  Beside the heading: a screenshot in a browser frame (with an optional phone screenshot and editor mockup), a sample
+  report card (each row's status spelled out in text: the symbol and colour only repeat it), or an illustration.
+{% endcomment %}
+{% with design=page.design|default:"light" %}
+<section class="c-hero {% if design == "light" %}c-hero--report{% if visual.block_type == "screenshot" %} c-hero--shot{% endif %}{% else %}c-dark{% endif %}{% if visual.block_type == "illustration" %} c-hero--art{% endif %}" aria-labelledby="hero-title">
+  <div class="c-wrap c-hero__inner">
+    <div class="c-hero__copy">
+      <h1 id="hero-title">{{ value.heading|inline_richtext }}</h1>
+      <p class="c-hero__lead">{{ value.lead|inline_richtext }}</p>
+
+      <div class="c-actions">
+        <a href="{{ value.primary_button.url }}" class="btn btn-prim">{{ value.primary_button.text }}</a>
+        {% if value.secondary_button.text and value.secondary_button.url %}
+          <a href="{{ value.secondary_button.url }}" class="btn {% if design == "light" %}btn-outline{% else %}btn-ghost{% endif %}">{{ value.secondary_button.text }}</a>
+        {% endif %}
+      </div>
+
+      {% if value.proof %}<p class="c-hero__proof">{{ value.proof|inline_richtext }}</p>{% endif %}
+    </div>
+
+    {% if visual.block_type == "screenshot" %}{% with shot=visual.value %}
+    <figure class="c-shot">
+      <div class="c-shot__stage{% if shot.phone_screenshot %} c-shot__stage--phone{% elif not shot.editor_mockup %} c-shot__stage--plain{% endif %}">
+      <div class="c-browser">
+        <div class="c-browser__bar" aria-hidden="true">
+          <span class="c-browser__dots"><i></i><i></i><i></i></span>
+          <span class="c-browser__url">{{ shot.address }}</span>
+        </div>
+        {% srcset_image shot.screenshot width-{480,800,1120} format-webp sizes="(min-width: 56em) min(610px, 52vw), calc(100vw - 48px)" fetchpriority="high" decoding="async" %}
+      </div>
+
+      {% if shot.phone_screenshot %}
+      <!-- The same page on a phone, in front of the browser frame -->
+      <div class="c-phone">
+        {% srcset_image shot.phone_screenshot width-{240,480} format-webp sizes="(min-width: 40em) 10rem, 6.5rem" decoding="async" %}
+      </div>
+      {% endif %}
+
+      {% if shot.editor_mockup == "review" %}
+      <!-- A mockup of the WordPress screen for adding a review to a show -->
+      <div class="c-admin" aria-hidden="true">
+        <div class="c-admin__bar">Add review</div>
+        <div class="c-admin__body">
+          <div class="c-admin__field">
+            <span class="c-admin__label">Show</span>
+            <span class="c-admin__input c-admin__input--select">Let Me Explain...</span>
+          </div>
+          <div class="c-admin__field">
+            <span class="c-admin__label">Quote</span>
+            <span class="c-admin__input c-admin__input--area">“Sharp, silly and very fast. Go.”</span>
+          </div>
+          <div class="c-admin__cols">
+            <div class="c-admin__field">
+              <span class="c-admin__label">Source</span>
+              <span class="c-admin__input">The Festival Review</span>
+            </div>
+            <div class="c-admin__field">
+              <span class="c-admin__label">Stars</span>
+              <span class="c-admin__stars">★★★★<span>★</span></span>
+            </div>
+          </div>
+          <span class="c-admin__button">Publish</span>
+        </div>
+      </div>
+      {% elif shot.editor_mockup == "show" %}
+      <!-- A mockup of the WordPress screen for editing a show -->
+      <div class="c-admin" aria-hidden="true">
+        <div class="c-admin__bar">Edit show</div>
+        <div class="c-admin__body">
+          <div class="c-admin__field">
+            <span class="c-admin__label">Show</span>
+            <span class="c-admin__input">Sunday Stand-up Showcase</span>
+          </div>
+          <div class="c-admin__cols">
+            <div class="c-admin__field">
+              <span class="c-admin__label">Date</span>
+              <span class="c-admin__input">13 Dec 2026</span>
+            </div>
+            <div class="c-admin__field">
+              <span class="c-admin__label">Doors</span>
+              <span class="c-admin__input">19:30</span>
+            </div>
+          </div>
+          <div class="c-admin__field">
+            <span class="c-admin__label">Lineup</span>
+            <span class="c-admin__chips"><span>MC</span><span>Opener</span><span>Middle</span><span>Headliner</span><span class="c-admin__add">+ Add</span></span>
+          </div>
+          <div class="c-admin__field">
+            <span class="c-admin__label">Ticket link</span>
+            <span class="c-admin__input c-admin__input--muted">https://tickets…/sunday-13-dec</span>
+          </div>
+          <span class="c-admin__button">Update</span>
+        </div>
+      </div>
+      {% endif %}
+      </div>
+
+      {% if shot.caption %}<figcaption class="c-shot__caption">{{ shot.caption|inline_richtext }}</figcaption>{% endif %}
+    </figure>
+    {% endwith %}{% elif visual.block_type == "report" %}{% with report=visual.value %}
+    <figure class="c-report">
+      <div class="c-report__head">
+        <p class="c-report__title">{{ report.title }}</p>
+        {% if report.subtitle %}<p class="c-report__subtitle">{{ report.subtitle }}</p>{% endif %}
+      </div>
+      <ul class="c-report__rows">
+        {% for row in report.rows %}
+          <li class="c-report__row">
+            <span>{{ row.label }}</span>
+            <span class="c-report__status c-report__status--{{ row.status }}"><span aria-hidden="true">{% if row.status == "ok" %}✓{% elif row.status == "warn" %}!{% else %}○{% endif %}</span> {{ row.status_text }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if report.caption %}<figcaption class="c-report__caption">{{ report.caption|inline_richtext }}</figcaption>{% endif %}
+    </figure>
+    {% endwith %}{% elif visual.block_type == "illustration" %}
+    <div class="c-hero__art">
+      {% if illustration %}
+        <img src="{% static illustration.src %}" width="{{ illustration.width }}" height="{{ illustration.height }}" alt="" decoding="async">
+      {% else %}
+        <svg xmlns="http://www.w3.org/2000/svg" width="949" height="670" viewBox="0 0 949 670" class="moped" aria-hidden="true" focusable="false">
+          <image class="wheel-1" x="243" y="445" width="195" height="193" href="{% static 'img/moped-wheel-back.png' %}"/>
+          <image class="wheel-2" x="708" y="441" width="196" height="197" href="{% static 'img/moped-wheel-front.png' %}"/>
+          <image x="44" y="18" width="850" height="560" href="{% static 'img/moped-piggy.png' %}"/>
+        </svg>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}

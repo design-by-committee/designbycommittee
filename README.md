@@ -76,9 +76,9 @@ the live database: test them on a copy of real content first.
 | `dbc/settings/` | `base.py` (shared), `dev.py` (local, loads `.env`), `production.py` (Render, config from env vars) |
 | `dbc/urls.py` | `/admin/`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/media/`, then Wagtail pages; `/healthz/` is answered by `core/middleware.py` |
 | `core/` | `SiteSettings` (company, lead email, pound rate, organisation for search engines and AI, footer), `Testimonial` snippet, caching (`cache.py`, `storage.py`, `middleware.py`), robots.txt, llms.txt, media serving, the `cms` and `hash_renditions` commands |
-| `pages/` | `HomePage` (agency design, grid blocks) and `LandingPage` (full-width sections), the `Package`, `CaseStudy`, `Question` and `SharedSection` snippets, blocks (`blocks.py`), price placeholders (`prices.py`), JSON-LD (`structured_data.py`), `cms pages edit` operations (`content_ops.py`), the `import_current_site` command |
+| `pages/` | `HomePage` and `LandingPage`, both section pages built from one library of sections (`blocks.py`), the `Package`, `CaseStudy`, `Question`, `SharedSection` and `Icon` snippets, the icon library's chooser and Noun Project search (`wagtail_hooks.py`, `noun_project.py`, `icons.py`), price placeholders (`prices.py`), JSON-LD (`structured_data.py`), `cms pages edit` operations (`content_ops.py`), the `import_current_site` command |
 | `leads/` | The `Form` snippet, its field blocks and the Django forms built from them (`forms.py`), spam checks (`spam.py`), `FormSubmission` (admin: **Leads → Inbox / Spam**), notification emails |
-| `templates/` | `base.html`, page templates, one template per block in `blocks/agency/` (home) and `blocks/sections/` (landing pages) |
+| `templates/` | `base.html`, `pages/section_page.html` (every page), one template per section in `blocks/sections/`, admin templates for the icon chooser in `admin/icons/` |
 | `static/` | CSS, JS, fonts and images (collected to `staticfiles/` and served by WhiteNoise) |
 | `public/` | Files served at the site root (`/favicon.ico`) |
 | `ops/` | `remote-manage.sh` (management commands on Render over SSH) and Render's pinned SSH host key |
@@ -86,11 +86,29 @@ the live database: test them on a copy of real content first.
 
 ## How it works
 
+### Sections and icons
+
+Every page is a section page (`SectionPage` in `pages/models.py`): a design (light or dark), header links and a body
+of sections from one library, `SECTION_BLOCKS` in `pages/blocks.py`, each with a template in
+`templates/blocks/sections/`. A new section type goes in that list and is then available on every page and in Shared
+sections. Sections start with a rich text heading and keep their anchor and background in the editor's settings
+area (`SectionBlock.get_form_layout`); text fields are rich text with the formatting each place can show (`HEADING`,
+`INLINE`, `PROSE`). Colour choices use `core.widgets.SwatchSelect`.
+
+Icons are `pages.Icon` snippets holding cleaned SVG (`pages/icons.py` keeps only shapes, drawn in `currentColor`).
+The icon chooser (`pages/wagtail_hooks.py`) shows them as a grid and searches the Noun Project
+(`pages/noun_project.py`, OAuth 1.0a signed on the server); a chosen Noun Project icon is downloaded once into the
+library.
+
+Migrations 0021 and 0022 converted the old content: the home page's own blocks became sections, plain-text
+`*markup*` became rich text, and Icon grid icon names became library icons (`pages/migrations/_upgrade_sections.py`,
+which also converts every page revision so History still opens).
+
 ### Forms
 
 Forms are **Form** snippets (`leads.models.Form`): their fields are StreamField blocks (`leads/blocks.py`) that
 `leads/forms.py` turns into a Django form, and pages show them in **Form** sections (`pages/blocks.py`,
-`templates/blocks/sections/form.html` and `templates/blocks/agency/form.html`, laid out by `leads/rendering.py` and
+`templates/blocks/sections/form.html`, laid out by `leads/rendering.py` and
 run by `static/js/forms.js`). Each form posts back to its own page (`BasePage.serve` → `leads/views.py`). Each submission is saved under
 **Leads** in the admin and emailed to the address in **Settings → Site settings** (through Resend in production,
 after the visitor's response has been sent).
@@ -144,8 +162,8 @@ Pages load nothing from other hosts (`PageSpeedTests` in `pages/tests.py` checks
 
 - **Fonts:** Khula is self-hosted in `static/fonts/` (SIL Open Font License); `small.css` has the `@font-face` rules
   and `base.html` preloads the latin files. To add a weight, download its woff2 files from Google Fonts.
-- **No libraries:** the testimonial carousel is CSS scroll snap plus a few lines of `main.js`; the assessment form
-  uses the browser's own date and time fields.
+- **No libraries:** Testimonials sections are CSS scroll snap on phones; the assessment form uses the browser's own
+  date and time fields. Icons are inline SVG from the icon library, so they need no extra requests.
 - **Images:** screenshots use `{% srcset_image ... format-webp sizes=... %}`. Write `sizes` media queries as
   `(min-width: 48em)`: Wagtail's tag parser can't handle the `=` in `(width >= 48em)`. Logos use
   `format-webp preserve-svg`. Keep static PNGs small (256 colours is usually enough for the illustrations).
@@ -222,6 +240,7 @@ on your Render account (Account Settings → SSH Public Keys).
 | `MEDIA_ROOT` | `render.yaml` | Upload folder on the disk |
 | `DEFAULT_FROM_EMAIL` | `render.yaml` | Sender address for form emails |
 | `RESEND_API_KEY` | Render dashboard | Sends form notification emails through Resend |
+| `NOUN_PROJECT_KEY`, `NOUN_PROJECT_SECRET` | Render dashboard | The Noun Project API key and secret, for icon search in the admin's icon chooser (optional) |
 | `RENDER_API_KEY` | Render dashboard (optional) | Lets the site purge the edge cache when content changes |
 | `RENDER_SERVICE_ID`, `RENDER_EXTERNAL_HOSTNAME`, `RENDER_EXTERNAL_URL` | Render (automatic) | Service to purge; extra allowed host; fallback admin URL |
 | `WAGTAILADMIN_BASE_URL` | `render.yaml` | Site URL for links in admin emails (falls back to `RENDER_EXTERNAL_URL`) |

@@ -6,11 +6,11 @@
 {% endcomment %}
 {% if value.form %}
 {% with sent=request.GET.sent error=request.GET.error %}
-<section class="c-section {{ background_class }} {% if value.layout == "above" %}c-audit{% else %}c-enquiry{% endif %}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+<section class="c-section {{ background_class }} {% if value.layout == "above" %}c-audit{% else %}c-enquiry{% endif %}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap">
     <div class="{% if value.layout == "above" %}c-audit__intro{% else %}c-enquiry__intro{% endif %}">
-      <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-      {% if value.lead %}<p class="c-lead">{{ value.lead|markup }}</p>{% endif %}
+      <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+      {% if value.lead %}<p class="c-lead">{{ value.lead|inline_richtext }}</p>{% endif %}
     </div>
 
     <div class="c-form">
@@ -38,7 +38,7 @@
 
       <div class="c-form__thanks" data-form-thanks{% if sent != form_name %} hidden{% endif %}>
         <h3 tabindex="-1" data-form-thanks-title>Thanks<span data-name></span>.</h3>
-        <p>{{ value.thanks_text|markup }}</p>
+        <p>{{ value.thanks_text|inline_richtext }}</p>
       </div>
     </div>
   </div>

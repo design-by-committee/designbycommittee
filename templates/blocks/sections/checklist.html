@@ -1,0 +1,23 @@
+{% load static site_tags %}
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
+  <div class="c-wrap c-checklist{% if value.illustration_side == "right" %} c-checklist--right{% endif %}">
+    <div class="c-checklist__image">
+      <img src="{% static illustration.src %}" width="{{ illustration.width }}" height="{{ illustration.height }}" alt="" loading="lazy" decoding="async">
+    </div>
+
+    <div class="c-checklist__body">
+      <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+      {% if value.lead %}<p class="c-lead">{{ value.lead|inline_richtext }}</p>{% endif %}
+
+      <ul class="c-checks c-checklist__items">
+        {% for item in value.items %}
+          <li>{{ item|inline_richtext }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if value.button.text and value.button.url %}
+        <p class="c-actions"><a href="{{ value.button.url }}" class="btn btn-prim">{{ value.button.text }}</a></p>
+      {% endif %}
+    </div>
+  </div>
+</section>

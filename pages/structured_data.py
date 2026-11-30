@@ -31,11 +31,14 @@ def parse_price(text):
     return amount, currency
 
 
-from .markup import plain  # noqa: E402
+def paragraphs(html):
+    """Rich text as plain-text paragraphs: one per <p> or list item, without tags."""
+    from django.utils.html import strip_tags
+    from html import unescape
 
-
-def paragraphs(text):
-    return [part.strip() for part in re.split(r"\r?\n\s*\r?\n", text or "") if part.strip()]
+    source = str(getattr(html, "source", html) or "")
+    parts = re.split(r"</(?:p|li|h[1-6])>|<br\s*/?>", source)
+    return [" ".join(unescape(strip_tags(part)).split()) for part in parts if strip_tags(part).strip()]
 
 
 class StructuredData:
@@ -197,7 +200,7 @@ class StructuredData:
                 questions.append({
                     "@type": "Question",
                     "name": question,
-                    "acceptedAnswer": {"@type": "Answer", "text": "\n\n".join(paragraphs(plain(answer)))},
+                    "acceptedAnswer": {"@type": "Answer", "text": "\n\n".join(paragraphs(answer))},
                 })
         return questions
 

@@ -7,22 +7,25 @@ page revision (a draft unless publishing is asked for), so it shows in the page'
 Changes are a list of operations on a page:
 
     {"op": "set_field", "field": "seo_title", "value": "New title"}
-    {"op": "set", "block": "feature:3", "path": "points.0", "value": "New first point"}
-    {"op": "set", "block": "hero", "path": "lead", "value": "<p>New <span class=\\"text-bold\\">lead</span></p>"}
-    {"op": "insert", "type": "intro", "value": {...}, "after": "button"}    (or "before"; neither = append)
+    {"op": "set", "block": "checklist:3", "path": "items.0", "value": "<p>New first point</p>"}
+    {"op": "set", "block": "hero", "path": "heading", "value": "<p><span class=\\"text-extrabold\\">Bold</span> words</p>"}
+    {"op": "insert", "type": "text", "value": {...}, "after": "hero"}    (or "before"; neither = append)
     {"op": "remove", "block": "faq"}
     {"op": "move", "block": "packages", "before": "steps"}
 
-"stream" picks the StreamField and defaults to "body" (LandingPage also has "header_links" and "header_button").
+Text fields are rich text (HTML): <p>, <b>, <i>, <a href>, lists; headings mark extra bold words with
+<span class="text-extrabold">. Icon grid icons are Icon ids (`cms snippets list icon`).
+
+"stream" picks the StreamField and defaults to "body" (pages also have "header_links" and "header_button").
 
 A block reference ("block", "after", "before") is one of:
     - the block's id, or a unique prefix of it (at least 4 characters), as shown by `show_page`
     - a block type, when the page has exactly one block of that type: "hero"
-    - a block type and its position among blocks of that type, counting from 1: "feature:3"
+    - a block type and its position among blocks of that type, counting from 1: "checklist:3"
     - a position among all blocks, counting from 1: "#2"
 
-A path walks into a block's value with dots: "points.0" is the first bullet point, "cards.1.title" the second
-card's title. An empty path means the whole block value.
+A path walks into a block's value with dots: "items.0" is a checklist's first item, "columns.1.title" the second
+column's title, "visual.0.value.address" the hero screenshot's address. An empty path means the whole block value.
 """
 
 import copy
@@ -46,7 +49,7 @@ EDITABLE_FIELDS = {
     "service_audience",
     "areas_served",
     "extra_json_ld",
-    "design",  # LandingPage: "dark" or "light"
+    "design",  # "light" or "dark"
 }
 
 

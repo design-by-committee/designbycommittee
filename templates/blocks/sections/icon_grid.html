@@ -1,8 +1,8 @@
 {% load site_tags %}
-<section class="c-section {{ background_class }}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+<section class="c-section {{ background_class }}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap">
-    <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
-    {% if value.lead %}<p class="c-lead c-lead--wide">{{ value.lead|markup }}</p>{% endif %}
+    <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
+    {% if value.lead %}<p class="c-lead c-lead--wide">{{ value.lead|inline_richtext }}</p>{% endif %}
 
     <ul class="c-icon-grid c-icon-grid--{{ value.columns|default:'3' }}">
       {% for item in value.items %}
@@ -10,12 +10,12 @@
           <span class="c-icon">{% icon item.icon %}</span>
           <div class="c-icon-item__body">
             <h3>{{ item.title }}</h3>
-            {{ item.text }}
+            <p>{{ item.text|inline_richtext }}</p>
           </div>
         </li>
       {% endfor %}
     </ul>
 
-    {% if value.footnote %}<div class="c-prose c-icon-grid__footnote">{{ value.footnote }}</div>{% endif %}
+    {% if value.footnote %}<p class="c-icon-grid__footnote">{{ value.footnote|inline_richtext }}</p>{% endif %}
   </div>
 </section>

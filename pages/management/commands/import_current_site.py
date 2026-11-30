@@ -42,6 +42,23 @@ def rich(html):
     return f"<p>{html}</p>"
 
 
+def bold(text):
+    """Words shown in extra bold in a heading."""
+    return f'<span class="text-extrabold">{text}</span>'
+
+
+NO_LINK = {"text": "", "url": ""}
+NO_IMAGE = {"image": None, "alt_text": None, "decorative": None}
+
+
+def section(heading, anchor="", background="", **fields):
+    return {"heading": heading if heading.startswith("<p>") else rich(heading), "anchor": anchor, "background": background, **fields}
+
+
+def items(values):
+    return [{"type": "item", "value": value, "id": str(uuid.uuid4())} for value in values]
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Content
 # ---------------------------------------------------------------------------------------------------------------------
@@ -60,7 +77,6 @@ TESTIMONIALS = {
         "role": "Operations Manager",
         "company": "Old Santa Fe Trail Beef Jerky",
         "logo": "logo_old_santa_fe",
-        "card_colour": "soft-pink",
         "quote": (
             "Committee moved our site to Shopify with a custom-designed theme, and the results were better than we "
             "could have imagined! Our conversion rate improved by over 105% and revenue continues to grow by 16% every "
@@ -73,7 +89,6 @@ TESTIMONIALS = {
         "role": "Co-Founder",
         "company": "Fallout Theater",
         "logo": "logo_fallout",
-        "card_colour": "turquoise",
         "quote": (
             "Andres created our website, and it was a pleasure to work with him throughout the process. The website "
             "itself is easy to use, maintain, and most importantly it looks very clean. I would certainly recommend "
@@ -89,7 +104,6 @@ TESTIMONIALS = {
         "role": "Vice President",
         "company": "Madhouse Development Services",
         "logo": "logo_madhouse",
-        "card_colour": "light-grey",
         "quote": (
             "Andres helped us optimize our mobile site, fixing some long-standing issues and making our theme more "
             "usable on mobile devices. His work was fast and professional, and we were all very happy with the end "
@@ -110,6 +124,7 @@ AUDIT_POINTS = [
 def home_page_content(testimonials):
     return {
         "title": "Home",
+        "design": "light",
         "seo_title": "Accelerate Growth with Conversion-Optimized Design by Committee",
         "search_description": (
             "Using proven techniques of persuasive design, we help you optimize every aspect of your landing "
@@ -117,87 +132,90 @@ def home_page_content(testimonials):
         ),
         "body": [
             block("hero", {
-                "heading": rich('<span class="text-extrabold">Accelerate Growth</span> with Conversion-Optimized Design'),
+                "heading": rich(f"{bold('Accelerate Growth')} with Conversion-Optimized Design"),
                 "lead": rich(
-                    'Using <span class="text-bold">proven techniques of persuasive design</span>, we help you optimize '
-                    "every aspect of your landing page—from the technical to the psychological—to amplify your "
-                    'marketing message and <span class="text-bold">increase conversions.</span>'
+                    "Using <b>proven techniques of persuasive design</b>, we help you optimize every aspect of your "
+                    "landing page—from the technical to the psychological—to amplify your marketing message and "
+                    "<b>increase conversions.</b>"
                 ),
-                "button": {"text": "See our 3-Step Design Process", "url": "#grow"},
+                "primary_button": {"text": "See our 3-Step Design Process", "url": "#grow"},
+                "secondary_button": NO_LINK,
+                "proof": "",
+                "visual": [block("illustration", {"illustration": "moped"})],
             }),
-            block("intro", {
-                "anchor": "grow",
-                "heading": rich('Custom Landing Page Designs to <span class="text-extrabold">Grow Your Business</span>'),
-                "lead": rich(
+            block("text", section(
+                rich(f"Custom Landing Page Designs to {bold('Grow Your Business')}"),
+                anchor="grow",
+                body=rich(
                     "Backed by data and optimized for conversion, our designs provide lasting value by "
-                    '<span class="text-extrabold">improving the metrics that matter</span> most to your business.'
+                    "<b>improving the metrics that matter</b> most to your business."
                 ),
-                "link": {"text": "", "url": "", "new_tab": False},
-            }),
-            block("feature", {
-                "heading": "Gain Visitor Insights",
-                "illustration": "detective",
-                "illustration_side": "left",
-                "lead": rich(
-                    'Learn how people behave on your landing page, <span class="text-extrabold">understand your '
-                    "visitors’ mindset</span>, and identify critical areas for improvement."
+                image=NO_IMAGE,
+                button=NO_LINK,
+                align="centre",
+            )),
+            block("checklist", section(
+                "Gain Visitor Insights",
+                lead=rich(
+                    "Learn how people behave on your landing page, <b>understand your visitors’ mindset</b>, and "
+                    "identify critical areas for improvement."
                 ),
-                "points": AUDIT_POINTS,
-            }),
-            block("feature", {
-                "heading": "Devise Winning Strategies",
-                "illustration": "champion",
-                "illustration_side": "right",
-                "lead": rich(
+                items=items(rich(point) for point in AUDIT_POINTS),
+                button=NO_LINK,
+                illustration="detective",
+                illustration_side="left",
+            )),
+            block("checklist", section(
+                "Devise Winning Strategies",
+                lead=rich(
                     "Resolve major UX issues and improve your offer using powerful psychological triggers that "
-                    '<span class="text-bold">influence more people to convert </span>on your landing page.'
+                    "<b>influence more people to convert</b> on your landing page."
                 ),
-                "points": [
-                    "Establish a clear visual hierarchy & remove distractions",
+                items=items(rich(point) for point in [
+                    "Establish a clear visual hierarchy &amp; remove distractions",
                     "Update the look-and-feel to stay competitive in your market",
                     "Highlight benefits that differentiate your product or service",
                     "Prioritize the most valuable actions in your funnel",
-                ],
-            }),
-            block("feature", {
-                "heading": "Maximize Return on Ad Spend",
-                "illustration": "laptop",
-                "illustration_side": "left",
-                "lead": rich(
+                ]),
+                button=NO_LINK,
+                illustration="champion",
+                illustration_side="right",
+            )),
+            block("checklist", section(
+                "Maximize Return on Ad Spend",
+                lead=rich(
                     "Personalize your landing page with relevant, contextual content to "
-                    '<span class="text-bold">reduce ad costs and improve Quality Scores.</span>'
+                    "<b>reduce ad costs and improve Quality Scores.</b>"
                 ),
                 # The original page repeats the first feature's points here; kept as-is.
-                "points": AUDIT_POINTS,
-            }),
-            block("button", {"button": {"text": "Get a Free Landing Page Assessment", "url": "#contact"}}),
-            block("intro", {
-                "anchor": "",
-                "heading": rich('A Design Partner <span class="text-extrabold">Committed to Your Success</span>'),
-                "lead": rich(
-                    '<span class="text-bold">Committee</span> is dedicated to providing long-term value for our '
-                    "clients through technology &amp; design."
+                items=items(rich(point) for point in AUDIT_POINTS),
+                button={"text": "Get a Free Landing Page Assessment", "url": "#contact"},
+                illustration="laptop",
+                illustration_side="left",
+            )),
+            block("testimonials", section(
+                rich(f"A Design Partner {bold('Committed to Your Success')}"),
+                lead=rich(
+                    "<b>Committee</b> is dedicated to providing long-term value for our clients through technology "
+                    f'&amp; design. <a href="{LINKEDIN}">Learn more about our founder Andres Lucero</a>'
                 ),
-                "link": {"text": "Learn more about our founder Andres Lucero", "url": LINKEDIN, "new_tab": True},
-            }),
-            block("testimonials", {
-                "testimonials": [testimonials[key].pk for key in ("old_santa_fe", "fallout", "madhouse")],
-            }),
-            block("form", {
-                "anchor": "contact",
-                "form": form_id("landing-page-assessment"),
-                "submit_label": "Send My Request",
-                "done_title": "Appointment Confirmed",
-                "heading": rich('Get a <span class="text-extrabold">Free Landing Page Assessment</span>'),
-                "lead": rich(
-                    'Schedule a quick call to <span class="text-bold">uncover obstacles you never knew existed '
-                    "</span>and learn how you can start optimizing your landing page today."
+                testimonials=items(testimonials[key].pk for key in ("old_santa_fe", "fallout", "madhouse")),
+            )),
+            block("form", section(
+                rich(f"Get a {bold('Free Landing Page Assessment')}"),
+                anchor="contact",
+                lead=rich(
+                    "Schedule a quick call to <b>uncover obstacles you never knew existed</b> and learn how you can "
+                    "start optimizing your landing page today."
                 ),
-                "thanks_text": (
+                form=form_id("landing-page-assessment"),
+                submit_label="Send My Request",
+                thanks_text=rich(
                     "We look forward to speaking to you about your project. We'll reach out shortly to confirm the "
                     "meeting time and provide you with our dial-in details."
                 ),
-            }),
+                layout="above",
+            )),
         ],
     }
 
@@ -261,60 +279,63 @@ def comedy_page_content(images, testimonials, packages):
             block("link", {"text": "FAQ", "url": "#faq"}),
         ],
         "header_button": [block("button", {"text": "Get a quote", "url": "#quote"})],
+        "design": "dark",
         "body": [
-            block("screenshot_hero", {
-                "heading": "Fill more seats at every show",
-                "lead": (
+            block("hero", {
+                "heading": rich("Fill more seats at every show"),
+                "lead": rich(
                     "Committee builds WordPress websites for comedians and showrunners. Your gigs, lineups and ticket "
                     "links live in one place you can update from your phone, so anyone who wants to see you can find "
                     "the next show and book it."
                 ),
                 "primary_button": {"text": "See packages and prices", "url": "#packages"},
                 "secondary_button": {"text": "Get a quote", "url": "#quote"},
-                "proof": "Websites for Mad Cow Comedy, Comedy on Tap and Fallout Theater",
-                "screenshot": {
-                    "image": images["mad_cow"].pk,
-                    "alt_text": (
-                        "The Mad Cow Comedy homepage: a photo of a laughing audience, a link to the agenda, and cards "
-                        "for the next three Sunday shows."
-                    ),
-                    "decorative": False,
-                },
-                "screenshot_address": "madcowcomedy.nl",
-                "show_editor_mockup": True,
-                "caption": "Mad Cow Comedy’s homepage, and the WordPress screen for adding a show.",
+                "proof": rich("Websites for Mad Cow Comedy, Comedy on Tap and Fallout Theater"),
+                "visual": [block("screenshot", {
+                    "screenshot": {
+                        "image": images["mad_cow"].pk,
+                        "alt_text": (
+                            "The Mad Cow Comedy homepage: a photo of a laughing audience, a link to the agenda, and "
+                            "cards for the next three Sunday shows."
+                        ),
+                        "decorative": False,
+                    },
+                    "address": "madcowcomedy.nl",
+                    "phone_screenshot": NO_IMAGE,
+                    "editor_mockup": "show",
+                    "caption": rich("Mad Cow Comedy’s homepage, and the WordPress screen for adding a show."),
+                })],
             }),
-            block("cards", {
-                "anchor": "",
-                "background": "",
-                "heading": "Who we build for",
-                "layout": "cards",
-                "cards": [
-                    {"title": "Comedians", "meta": "", "colour": "pink", "text": (
+            block("columns", section(
+                "Who we build for",
+                lead="",
+                testimonial=None,
+                columns=items({**column, "text": rich(column["text"]), "image": NO_IMAGE, "link": NO_LINK} for column in [
+                    {"title": "Comedians", "colour": "pink", "text": (
                         "A site that works as your calling card for promoters, bookers and press, with your bio, "
                         "clips, photos and upcoming dates in one place. Adding a new gig takes a couple of minutes."
                     )},
-                    {"title": "Shows and showrunners", "meta": "", "colour": "teal", "text": (
+                    {"title": "Shows and showrunners", "colour": "teal", "text": (
                         "A home for a monthly night, a solo hour or a festival run, with lineups, ticket links, "
                         "reviews and a mailing list that brings your audience back for the next show."
                     )},
-                    {"title": "Clubs and venues", "meta": "", "colour": "blue", "text": (
+                    {"title": "Clubs and venues", "colour": "blue", "text": (
                         "Your full programme connected to your ticketing, with pages for classes, workshops, private "
                         "hire and memberships that your staff can keep up to date."
                     )},
-                ],
-                "testimonial": None,
-            }),
-            block("columns", {
-                "anchor": "",
-                "background": "paper",
-                "heading": "Why work with Committee",
-                "columns": [
-                    {"title": "Live in weeks", "link": {"text": "", "url": ""}, "text": (
+                ]),
+            )),
+            block("columns", section(
+                "Why work with Committee",
+                background="paper",
+                lead="",
+                testimonial=None,
+                columns=items({**column, "text": rich(column["text"]), "image": NO_IMAGE, "colour": ""} for column in [
+                    {"title": "Live in weeks", "link": NO_LINK, "text": (
                         "We build on a WordPress setup that’s already running comedy sites, so we start from what "
                         "works instead of from scratch. A solo site is usually live in two to four weeks."
                     )},
-                    {"title": "Fixed prices", "link": {"text": "", "url": ""}, "text": (
+                    {"title": "Fixed prices", "link": NO_LINK, "text": (
                         "Each package has a fixed price, listed below in euros. You know the full cost before we "
                         "start, and there’s no hourly billing."
                     )},
@@ -322,49 +343,45 @@ def comedy_page_content(images, testimonials, packages):
                         "Committee is run by Andres Lucero, who produces and runs comedy shows. He knows a show’s "
                         "website has to sell tickets, keep lineups current and load quickly on a phone."
                     )},
-                ],
-            }),
-            block("timeline", {
-                "anchor": "fringe",
-                "background": "dark",
-                "heading": "Websites for Edinburgh Fringe shows",
-                "lead": (
+                ]),
+            )),
+            block("timeline", section(
+                "Websites for Edinburgh Fringe shows",
+                anchor="fringe",
+                background="dark",
+                lead=rich(
                     "If you’re taking a show to the Fringe in August 2027, your posters, flyers and listing all need "
                     "somewhere to send people. We’ll have your site ready well before the programme launches, so it’s "
                     "working for you through previews and the whole run."
                 ),
-                "timeline": [
-                    {"when": "Winter", "what": "Get in touch and book a start date."},
-                    {"when": "Spring", "what": "Your site goes live, in time for press releases and early ticket sales."},
-                    {"when": "June", "what": (
-                        "The Fringe programme launches. Your listing, flyers and posters all link to the same page."
-                    )},
-                    {"when": "August", "what": (
-                        "During the run, you add new reviews and star ratings yourself as they come in."
-                    )},
-                ],
-                "panel_heading": "What a Fringe show site includes",
-                "panel_items": [
+                timeline=items({"when": when, "what": rich(what)} for when, what in [
+                    ("Winter", "Get in touch and book a start date."),
+                    ("Spring", "Your site goes live, in time for press releases and early ticket sales."),
+                    ("June", "The Fringe programme launches. Your listing, flyers and posters all link to the same page."),
+                    ("August", "During the run, you add new reviews and star ratings yourself as they come in."),
+                ]),
+                panel_heading="What a Fringe show site includes",
+                panel_items=items(rich(item) for item in [
                     "Fast loading on mobile data",
                     "A QR code page for flyers and posters",
                     "Links to the Fringe box office or your venue’s ticketing",
                     "Review quotes and star ratings you can update",
                     "A press page with downloadable photos and show copy",
                     "Mailing list sign-up",
-                ],
-                "panel_button": {"text": "Plan my Fringe site", "url": "#quote"},
-                "panel_button_package": "show",
-                "footnote": (
+                ]),
+                panel_button={"text": "Plan my Fringe site", "url": "#quote"},
+                panel_button_package="show",
+                footnote=rich(
                     "Not going to Edinburgh this year? We work with comedians, shows and venues across the UK and "
                     "Europe all year round."
                 ),
-            }),
-            block("steps", {
-                "anchor": "",
-                "background": "",
-                "heading": "How it works",
-                "lead": "This is the same process we used for Fallout Theater, Mad Cow Comedy and Comedy on Tap.",
-                "steps": [
+            )),
+            block("steps", section(
+                "How it works",
+                lead=rich("This is the same process we used for Fallout Theater, Mad Cow Comedy and Comedy on Tap."),
+                extra_title="",
+                extra_text="",
+                steps=items({**step, "text": rich(step["text"])} for step in [
                     {"title": "Intro call", "text": (
                         "A free 20-minute call about your show or venue, your audience and your deadline. Afterwards "
                         "you get a fixed quote."
@@ -381,32 +398,32 @@ def comedy_page_content(images, testimonials, packages):
                         "We launch on your domain and show you how to add shows, change lineups and update reviews, "
                         "so you don’t rely on us for day-to-day changes."
                     )},
-                ],
-            }),
-            block("packages", {
-                "anchor": "packages",
-                "background": "paper",
-                "heading": "Packages and prices",
-                "packages": [
+                ]),
+            )),
+            block("packages", section(
+                "Packages and prices",
+                anchor="packages",
+                background="paper",
+                lead="",
+                packages=items([
                     {"package": packages["solo"].pk, "featured": False, "badge": "", "button_text": "",
                      "button_link": "#quote"},
                     {"package": packages["show"].pk, "featured": True, "badge": "Best for Fringe runs",
                      "button_text": "", "button_link": "#quote"},
                     {"package": packages["venue"].pk, "featured": False, "badge": "", "button_text": "",
                      "button_link": "#quote"},
-                ],
-                "show_pounds": False,
-                "fine_print": (
+                ]),
+                show_pounds=False,
+                fine_print=rich(
                     "Timelines start once we have your copy, photos and links. Prices exclude VAT where it applies. "
                     "Hosting and ongoing support are available as an optional monthly plan."
                 ),
-            }),
-            block("cards", {
-                "anchor": "work",
-                "background": "",
-                "heading": "Recent work",
-                "layout": "work",
-                "cards": [
+            )),
+            block("case_studies", section(
+                "Recent work",
+                anchor="work",
+                footnote="",
+                case_studies=[
                     {
                         "title": "Fallout Theater", "colour": "teal",
                         "meta": "Improv, sketch and stand-up theatre and school in Austin, Texas",
@@ -435,14 +452,14 @@ def comedy_page_content(images, testimonials, packages):
                         ),
                     },
                 ],
-                "testimonial": testimonials["fallout"].pk,
-            }),
-            block("faq", {
-                "anchor": "faq",
-                "background": "paper",
-                "heading": "Questions",
-                "lead": rich('If your question isn’t answered here, <a href="#quote">ask us directly</a>.'),
-                "questions": [
+                testimonial=testimonials["fallout"].pk,
+            )),
+            block("faq", section(
+                "Questions",
+                anchor="faq",
+                background="paper",
+                lead=rich('If your question isn’t answered here, <a href="#quote">ask us directly</a>.'),
+                questions=[
                     {"question": "Why WordPress?", "answer": (
                         "You own the site, it’s easy to update, and it works with almost every ticketing, mailing list "
                         "and video tool comedians already use. If you ever want to move on, any WordPress developer "
@@ -473,23 +490,23 @@ def comedy_page_content(images, testimonials, packages):
                         "we’ll say so and suggest a smaller first version that can launch sooner."
                     )},
                 ],
-            }),
-            block("form", {
-                "anchor": "quote",
-                "background": "dark",
-                "layout": "beside",
-                "form": form_id("comedy-enquiry"),
-                "heading": "Get a quote",
-                "lead": (
+            )),
+            block("form", section(
+                "Get a quote",
+                anchor="quote",
+                background="dark",
+                layout="beside",
+                form=form_id("comedy-enquiry"),
+                lead=rich(
                     "Tell us a little about your show or venue. We’ll reply within one working day with a fixed quote "
                     "and a time for a free 20-minute call."
                 ),
-                "submit_label": "Send my enquiry",
-                "thanks_text": (
+                submit_label="Send my enquiry",
+                thanks_text=rich(
                     "Your enquiry is in. We’ll be in touch within one working day with a fixed quote and a time for a "
                     "quick call."
                 ),
-            }),
+            )),
         ],
     }
 
@@ -566,24 +583,25 @@ class Command(BaseCommand):
         """Case studies and FAQ questions are snippets the page chooses: create any that are missing."""
         from pages.models import CaseStudy, Question
 
-        for section in content["body"]:
-            value = section["value"]
-            if section["type"] == "cards" and value.get("layout") == "work":
+        for block_data in content["body"]:
+            value = block_data["value"]
+            if block_data["type"] == "case_studies":
                 cases = []
-                for card in value["cards"]:
+                for card in value["case_studies"]:
                     case, _ = CaseStudy.objects.get_or_create(
                         title=card["title"],
-                        defaults={"meta": card.get("meta", ""), "text": card["text"], "colour": card["colour"]},
+                        defaults={"meta": card.get("meta", ""), "text": rich(card["text"]), "colour": card["colour"]},
                     )
                     cases.append(case.pk)
-                section["type"] = "case_studies"
-                section["value"] = {
-                    "anchor": value.get("anchor", ""), "background": value.get("background", ""),
-                    "heading": value["heading"], "case_studies": cases, "testimonial": value.get("testimonial"),
-                }
-            elif section["type"] == "faq":
+                value["case_studies"] = items(cases)
+            elif block_data["type"] == "faq":
                 value["questions"] = [
-                    {"type": "question", "value": Question.objects.get_or_create(**item)[0].pk}
+                    {
+                        "type": "question",
+                        "value": Question.objects.get_or_create(
+                            question=item["question"], defaults={"answer": rich(item["answer"])}
+                        )[0].pk,
+                    }
                     for item in value["questions"]
                 ]
         return content

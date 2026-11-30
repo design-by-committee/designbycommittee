@@ -1,9 +1,12 @@
 {% load wagtailcore_tags wagtailimages_tags site_tags %}
-<section class="c-section {{ background_class }}"{% if value.anchor %} id="{{ value.anchor }}"{% endif %} aria-labelledby="{{ title_id }}">
+<section class="c-section {{ background_class }}{% if value.align == "centre" and not value.image %} c-text--centre{% endif %}" id="{{ section_id }}" aria-labelledby="{{ title_id }}">
   <div class="c-wrap{% if value.image %} c-text-photo{% endif %}">
     <div>
-      <h2 id="{{ title_id }}">{{ value.heading|emphasis }}</h2>
+      <h2 id="{{ title_id }}">{{ value.heading|inline_richtext }}</h2>
       <div class="c-prose">{{ value.body }}</div>
+      {% if value.button.text and value.button.url %}
+        <p class="c-actions"><a href="{{ value.button.url }}" class="btn btn-prim">{{ value.button.text }}</a></p>
+      {% endif %}
     </div>
     {% if value.image %}
       <figure class="c-text-photo__image">

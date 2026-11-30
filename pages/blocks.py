@@ -1,20 +1,30 @@
-"""StreamField blocks for the two designs on the site.
+"""The page sections: one library of full-width sections for every page (the home page and the landing pages).
 
-- Agency blocks build the home page: they render as columns of the home page's 12-column grid (small.css / medium.css).
-- Section blocks build landing pages such as /comedy/: each renders as a full-width <section> (comedy.css).
+Every section renders as a full-width <section> styled by comedy.css, plus light.css on pages with the Light design.
+Sections start with their heading, so the editor and its outline name each section by its heading; the anchor and the
+background live in the section's settings (the cog in its header).
 
-Block templates keep the original HTML structure and class names, so the stylesheets work unchanged.
+Text that runs longer than a line is rich text, with the formatting each place can show:
+
+    HEADING  headings: words can be made extra bold (the light design's style)
+    INLINE   intros, captions, small print, card and step text: bold, italic and links
+    PROSE    answers and other longer text: also paragraphs and lists
 """
 
 from django.core.validators import RegexValidator
+from django.utils.html import strip_tags
+from django.utils.text import slugify
 from wagtail import blocks
+from wagtail.blocks.struct_block import BlockGroup
 from wagtail.images.blocks import ImageBlock
 from wagtail.snippets.blocks import SnippetChooserBlock
 
-from .icons import CHOICES as ICON_CHOICES
+from core.widgets import SwatchSelect
 
-# Rich text features for headings and lead paragraphs: the design's emphasis styles only (see core/wagtail_hooks.py)
-EMPHASIS = ["text-bold", "text-extrabold"]
+HEADING = ["text-extrabold"]
+INLINE = ["bold", "italic", "link"]
+PROSE = ["bold", "italic", "link", "ol", "ul"]
+TEXT = ["h3", "bold", "italic", "link", "ol", "ul"]
 
 anchor_validator = RegexValidator(
     r"^[a-z0-9][a-z0-9-]*$",
@@ -29,8 +39,29 @@ def anchor_block(default=""):
         max_length=50,
         validators=[anchor_validator],
         label="Anchor",
-        help_text="Lets links jump to this section, e.g. “packages” for #packages. Optional.",
+        help_text="Lets links jump to this section, e.g. “packages” for #packages. Leave empty to make one from the heading.",
     )
+
+
+def heading_block(**kwargs):
+    kwargs.setdefault("help_text", "Select words and press B to show them in extra bold.")
+    return blocks.RichTextBlock(features=HEADING, **kwargs)
+
+
+def inline_text(**kwargs):
+    return blocks.RichTextBlock(features=INLINE, **kwargs)
+
+
+def prose_text(**kwargs):
+    return blocks.RichTextBlock(features=PROSE, **kwargs)
+
+
+def plain_text(value):
+    """A rich text value (or a string) as plain text, e.g. for an anchor or a label."""
+    from html import unescape
+
+    source = getattr(value, "source", value)
+    return " ".join(unescape(strip_tags(str(source or ""))).split())
 
 
 LINK_HELP = "A full address (https://…), a path (/comedy/) or a section on this page (#quote)."
@@ -43,6 +74,7 @@ class LinkBlock(blocks.StructBlock):
     class Meta:
         icon = "link"
         label = "Button"
+        label_format = "{text}"
 
 
 class OptionalLinkBlock(LinkBlock):
@@ -54,10 +86,6 @@ class OptionalLinkBlock(LinkBlock):
         label = "Link (optional)"
 
 
-class ExternalLinkBlock(OptionalLinkBlock):
-    new_tab = blocks.BooleanBlock(required=False, label="Open in a new tab")
-
-
 class FooterColumnBlock(blocks.StructBlock):
     """A titled group of links in the site footer (Settings → Site settings → Footer)."""
 
@@ -67,243 +95,418 @@ class FooterColumnBlock(blocks.StructBlock):
     class Meta:
         icon = "list-ul"
         label = "Column"
+        label_format = "{heading}"
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-# Agency (home page) blocks
-# ---------------------------------------------------------------------------------------------------------------------
+# Colours -------------------------------------------------------------------------------------------------------------
 
-
-class AgencyHeroBlock(blocks.StructBlock):
-    heading = blocks.RichTextBlock(features=EMPHASIS)
-    lead = blocks.RichTextBlock(features=EMPHASIS)
-    button = LinkBlock()
-
-    class Meta:
-        icon = "title"
-        label = "Hero with moped illustration"
-        template = "blocks/agency/hero.html"
-
-
-class AgencyIntroBlock(blocks.StructBlock):
-    anchor = anchor_block()
-    heading = blocks.RichTextBlock(features=EMPHASIS)
-    lead = blocks.RichTextBlock(features=EMPHASIS)
-    link = ExternalLinkBlock(help_text="Shown at the end of the text with an arrow.")
-
-    class Meta:
-        icon = "doc-full"
-        label = "Centred heading and text"
-        template = "blocks/agency/intro.html"
-
-
-class FeatureRowBlock(blocks.StructBlock):
-    ILLUSTRATIONS = [
-        ("detective", "Detective piggy"),
-        ("champion", "Champion piggy"),
-        ("laptop", "Laptop piggy"),
-    ]
-    # Static files in static/img/ with their intrinsic sizes
-    ILLUSTRATION_SIZES = {"detective": (303, 385), "champion": (385, 391), "laptop": (384, 367)}
-
-    heading = blocks.CharBlock()
-    illustration = blocks.ChoiceBlock(choices=ILLUSTRATIONS)
-    illustration_side = blocks.ChoiceBlock(
-        choices=[("left", "Left"), ("right", "Right")],
-        default="left",
-        help_text="On large screens. On phones the illustration always sits under the heading.",
-    )
-    lead = blocks.RichTextBlock(features=EMPHASIS)
-    points = blocks.ListBlock(blocks.CharBlock(label="Point"), label="Bullet points")
-
-    class Meta:
-        icon = "image"
-        label = "Illustrated feature"
-        template = "blocks/agency/feature_row.html"
-
-    def get_context(self, value, parent_context=None):
-        context = super().get_context(value, parent_context)
-        name = value["illustration"]
-        width, height = self.ILLUSTRATION_SIZES[name]
-        context["illustration"] = {
-            "name": name,
-            "src": f"img/{name}.png",
-            "alt": dict(self.ILLUSTRATIONS)[name],
-            "width": width,
-            "height": height,
-        }
-        return context
-
-
-class CentredButtonBlock(blocks.StructBlock):
-    button = LinkBlock()
-
-    class Meta:
-        icon = "link"
-        label = "Centred button"
-        template = "blocks/agency/button.html"
-
-
-class TestimonialCarouselBlock(blocks.StructBlock):
-    testimonials = blocks.ListBlock(SnippetChooserBlock("core.Testimonial", label="Testimonial"))
-
-    class Meta:
-        icon = "openquote"
-        label = "Testimonial carousel"
-        template = "blocks/agency/testimonials.html"
-
-
-def form_context(context, value):
-    """Template context for a Form section: the chosen Form snippet laid out in steps (leads/rendering.py)."""
-    from leads.rendering import steps
-
-    form = value.get("form")
-    context["form_name"] = form.key if form else ""
-    context["steps"] = steps(form) if form else []
-    return context
-
-
-class AgencyFormBlock(blocks.StructBlock):
-    """A form chosen from Snippets → Forms, in the home page's design. A form with Steps shows one step at a time."""
-
-    anchor = anchor_block(default="contact")
-    heading = blocks.RichTextBlock(features=EMPHASIS)
-    lead = blocks.RichTextBlock(features=EMPHASIS)
-    form = SnippetChooserBlock("leads.Form", help_text="Edit its fields under Snippets → Forms.")
-    submit_label = blocks.CharBlock(default="Send", label="Button text", help_text="The button that sends the form.")
-    done_title = blocks.CharBlock(
-        default="Done", label="Last step title", help_text="In the step list of a form with steps, e.g. Appointment Confirmed."
-    )
-    thanks_text = blocks.TextBlock(label="Thank-you message")
-
-    class Meta:
-        icon = "form"
-        label = "Form"
-        template = "blocks/agency/form.html"
-
-    def get_context(self, value, parent_context=None):
-        return form_context(super().get_context(value, parent_context), value)
-
-
-AGENCY_BLOCKS = [
-    ("hero", AgencyHeroBlock()),
-    ("intro", AgencyIntroBlock()),
-    ("feature", FeatureRowBlock()),
-    ("button", CentredButtonBlock()),
-    ("testimonials", TestimonialCarouselBlock()),
-    ("form", AgencyFormBlock()),
-]
-
-
-# ---------------------------------------------------------------------------------------------------------------------
-# Section (landing page) blocks
-# ---------------------------------------------------------------------------------------------------------------------
-
+# (stored value, name, swatch colour). The values are what the pages store; the names say what editors see.
 BACKGROUNDS = [
-    ("", "Light"),
-    ("paper", "Paper (warm off-white)"),
-    ("blue", "Light blue"),
-    ("pink", "Light pink"),
-    ("dark", "Dark"),
+    ("", "White", "#ffffff"),
+    ("paper", "Cream", "#faf6f0"),
+    ("blue", "Pale blue", "#f4f8fd"),
+    ("pink", "Pale pink", "#fff7f7"),
+    ("dark", "Charcoal (white text)", "#17191b"),
 ]
 BACKGROUND_CLASSES = {"paper": "c-paper", "blue": "c-tint c-tint--blue", "pink": "c-tint c-tint--pink", "dark": "c-dark"}
-HEADING_HELP = "In the light design, put *asterisks* around the words to show in extra bold, e.g. *What agents need* from your store."
-FORMAT_HELP = "*Stars* for bold, _underscores_ for italic, [link text](https://…) for a link."
-CARD_COLOURS = [("pink", "Pink"), ("teal", "Teal"), ("blue", "Blue")]
 
+CARD_COLOURS = [
+    ("pink", "Pink", "#ffb3b9"),
+    ("teal", "Turquoise", "#00bcb8"),
+    ("blue", "Blue", "#c1d4ee"),
+]
+
+
+def colour_block(colours, *, blank=None, **kwargs):
+    """A colour choice shown as swatches. `blank` adds a "none" option first: (name, swatch)."""
+    options = ([("", *blank)] if blank else []) + list(colours)
+    return blocks.ChoiceBlock(
+        choices=[(value, f"{name} ({swatch})" if swatch else name) for value, name, swatch in options],
+        widget=SwatchSelect(swatches={value: swatch for value, name, swatch in options}),
+        **kwargs,
+    )
+
+
+# Illustrations -------------------------------------------------------------------------------------------------------
+
+ILLUSTRATIONS = [
+    ("detective", "Detective piggy"),
+    ("champion", "Champion piggy"),
+    ("laptop", "Laptop piggy"),
+]
+# Static files in static/img/ with their intrinsic sizes
+ILLUSTRATION_SIZES = {"detective": (303, 385), "champion": (385, 391), "laptop": (384, 367)}
+
+
+def illustration(name):
+    width, height = ILLUSTRATION_SIZES.get(name, ILLUSTRATION_SIZES["detective"])
+    return {"name": name, "src": f"img/{name}.png", "width": width, "height": height}
+
+
+# Sections ------------------------------------------------------------------------------------------------------------
 
 class SectionBlock(blocks.StructBlock):
-    """Fields shared by every landing page section."""
+    """Fields shared by every section: a heading first, then the section's own fields, then its settings."""
 
+    heading = heading_block()
     anchor = anchor_block()
-    background = blocks.ChoiceBlock(choices=BACKGROUNDS, default="", required=False)
-    heading = blocks.CharBlock(help_text=HEADING_HELP)
+    background = colour_block(BACKGROUNDS, default="", required=False)
+
+    class Meta:
+        label_format = "{heading}"
+        collapsed = True
+        # Fields shown in the section's settings (the cog in its header) rather than with its content
+        settings = ("anchor", "background")
+
+    def get_form_layout(self):
+        if self.meta.form_layout is not None:
+            return super().get_form_layout()
+        names = list(self.child_blocks)
+        settings = self.meta.settings
+        return BlockGroup(
+            children=[name for name in names if name not in settings],
+            settings=[name for name in names if name in settings],
+        )
 
     def get_context(self, value, parent_context=None):
-        """Adds `background_class` and `title_id` (for aria-labelledby) to every section template."""
+        """Adds `section_id`, `title_id` (for aria-labelledby) and `background_class` to every section template."""
         context = super().get_context(value, parent_context)
         block_id = str((parent_context or {}).get("block_id") or "")
-        section_id = value.get("anchor") or f"section-{block_id[:8]}"
+        section_id = value.get("anchor") or slugify(plain_text(value.get("heading")))[:50] or f"section-{block_id[:8]}"
+        context["section_id"] = section_id
         context["title_id"] = f"{section_id}-title"
         context["background_class"] = BACKGROUND_CLASSES.get(value.get("background") or "", "")
         return context
 
 
-class ScreenshotHeroBlock(blocks.StructBlock):
-    heading = blocks.CharBlock()
-    lead = blocks.TextBlock(help_text=FORMAT_HELP)
-    primary_button = LinkBlock(label="Main button")
-    secondary_button = OptionalLinkBlock(label="Second button (optional)")
-    proof = blocks.CharBlock(required=False, label="Small print under the buttons", help_text=FORMAT_HELP)
-    screenshot = ImageBlock(help_text="Shown in a browser frame. About 1120 pixels wide works best.")
-    screenshot_address = blocks.CharBlock(required=False, label="Address shown in the browser frame")
+# Hero ----------------------------------------------------------------------------------------------------------------
+
+
+class HeroScreenshotBlock(blocks.StructBlock):
+    screenshot = ImageBlock(label_format="", help_text="Shown in a browser frame. About 1120 pixels wide works best.")
+    address = blocks.CharBlock(required=False, label="Address shown in the browser frame", help_text="E.g. madcowcomedy.nl")
     phone_screenshot = ImageBlock(
+        label_format="",
         required=False,
         label="Phone screenshot (optional)",
-        help_text="The same page on a phone, shown in a phone frame in front of the browser frame. "
-        "A phone-sized screenshot (390×844 pixels, or double that) works best.",
-    )
-    show_editor_mockup = blocks.BooleanBlock(
-        required=False,
-        default=True,
-        label="Show an editor mockup next to the screenshot",
+        help_text="The same page on a phone, in a phone frame in front of the browser frame. 390×844 pixels (or double) works best.",
     )
     editor_mockup = blocks.ChoiceBlock(
         choices=[
+            ("", "None"),
             ("show", "Edit show (date, doors, lineup, ticket link)"),
             ("review", "Add review (show, quote, source, star rating)"),
         ],
-        default="show",
+        default="",
         required=False,
-        label="Which editor mockup",
+        label="Editor mockup beside the screenshot",
     )
-    caption = blocks.CharBlock(required=False, help_text=FORMAT_HELP)
+    caption = inline_text(required=False)
+
+    class Meta:
+        icon = "image"
+        label = "Screenshot"
+        label_format = "{address}"
+
+
+class ReportRowBlock(blocks.StructBlock):
+    STATUSES = [("ok", "✓ Done (teal)"), ("warn", "! Needs work (coral)"), ("todo", "○ Not started (grey)")]
+
+    label = blocks.CharBlock(help_text="E.g. Shopify Catalog eligibility")
+    status = blocks.ChoiceBlock(choices=STATUSES, default="ok")
+    status_text = blocks.CharBlock(help_text="E.g. Eligible, Needs work, Not started")
+
+    class Meta:
+        icon = "list-ul"
+        label = "Row"
+        label_format = "{label}: {status_text}"
+
+
+class HeroReportBlock(blocks.StructBlock):
+    title = blocks.CharBlock(default="Agent readiness report", label="Report title")
+    subtitle = blocks.CharBlock(required=False, label="Report subtitle", help_text="E.g. yourstore.com · Example")
+    rows = blocks.ListBlock(ReportRowBlock(), label="Report rows")
+    caption = inline_text(required=False, help_text="Under the report, e.g. what the report’s summary looks like.")
+
+    class Meta:
+        icon = "list-ul"
+        label = "Sample report"
+        label_format = "{title}"
+
+
+class HeroIllustrationBlock(blocks.StructBlock):
+    illustration = blocks.ChoiceBlock(
+        choices=[("moped", "Moped piggy (animated wheels)")] + ILLUSTRATIONS, default="moped"
+    )
+
+    class Meta:
+        icon = "image"
+        label = "Illustration"
+        label_format = "{illustration}"
+
+
+class HeroBlock(blocks.StructBlock):
+    """The opening section: heading, introduction, buttons, and a screenshot, sample report or illustration beside it."""
+
+    heading = heading_block()
+    lead = inline_text(label="Introduction")
+    primary_button = LinkBlock(label="Main button")
+    secondary_button = OptionalLinkBlock(label="Second button (optional)")
+    proof = inline_text(required=False, label="Small print under the buttons")
+    visual = blocks.StreamBlock(
+        [
+            ("screenshot", HeroScreenshotBlock()),
+            ("report", HeroReportBlock()),
+            ("illustration", HeroIllustrationBlock()),
+        ],
+        max_num=1,
+        required=False,
+        label="Beside the heading",
+        help_text="A screenshot in a browser frame, a sample report or an illustration. Optional.",
+    )
 
     class Meta:
         icon = "title"
-        label = "Hero with screenshot"
-        template = "blocks/sections/screenshot_hero.html"
+        label = "Hero"
+        label_format = "{heading}"
+        collapsed = True
+        group = "Opening"
+        description = "The heading at the top of the page, with buttons and a screenshot, sample report or illustration."
+        template = "blocks/sections/hero.html"
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        visual = value["visual"][0] if value.get("visual") else None
+        context["visual"] = visual
+        if visual is not None and visual.block_type == "illustration" and visual.value["illustration"] != "moped":
+            context["illustration"] = illustration(visual.value["illustration"])
+        return context
 
 
-class CardBlock(blocks.StructBlock):
-    title = blocks.CharBlock()
-    meta = blocks.CharBlock(required=False, help_text="Small line under the title (used in the “work” layout).")
-    text = blocks.TextBlock(help_text=FORMAT_HELP)
-    colour = blocks.ChoiceBlock(choices=CARD_COLOURS, default="pink")
+# Text and lists ------------------------------------------------------------------------------------------------------
+
+
+class TextSectionBlock(SectionBlock):
+    body = blocks.RichTextBlock(features=TEXT, label="Text")
     image = ImageBlock(
+        label_format="",
         required=False,
-        label="Screenshot",
-        help_text="Optional. Shown in a browser frame at the top of the card (“work” layout). A 1280×800 screenshot works best.",
+        label="Photo (optional)",
+        help_text="Shown beside the text on wide screens, under it on phones. PNGs with transparency work too.",
     )
-    link = OptionalLinkBlock(
-        label="Link (optional)",
-        help_text="E.g. Visit madcowcomedy.nl and https://madcowcomedy.nl/ for a case study’s live site.",
+    button = OptionalLinkBlock(label="Button (optional)")
+    align = blocks.ChoiceBlock(
+        choices=[("left", "Left"), ("centre", "Centred (without a photo)")],
+        default="left",
+        label="Text alignment",
+    )
+
+    class Meta:
+        icon = "pilcrow"
+        label = "Text"
+        settings = ("anchor", "background", "align")
+        group = "Text and lists"
+        description = "A heading with free text (paragraphs, lists, links), an optional photo beside it and a button."
+        template = "blocks/sections/text.html"
+
+
+class ColumnBlock(blocks.StructBlock):
+    title = blocks.CharBlock()
+    text = inline_text()
+    image = ImageBlock(
+        label_format="",
+        required=False,
+        label="Picture (optional)",
+        help_text="Shown above the title. A 3:2 picture (e.g. 1200×800) works best; use the same shape for every column.",
+    )
+    link = OptionalLinkBlock()
+    colour = colour_block(
+        CARD_COLOURS,
+        blank=("No card", ""),
+        default="",
+        required=False,
+        label="Card colour",
+        help_text="Give the columns a colour to show them as cards with a coloured top edge.",
     )
 
     class Meta:
         icon = "doc-full"
-        label = "Card"
+        label = "Column"
+        label_format = "{title}"
 
 
-class CardsBlock(SectionBlock):
-    layout = blocks.ChoiceBlock(
-        choices=[
-            ("cards", "Cards (short text)"),
-            ("work", "Case studies typed in here (use a Case studies section instead)"),
-        ],
-        default="cards",
-    )
-    cards = blocks.ListBlock(CardBlock())
+class ColumnsBlock(SectionBlock):
+    lead = inline_text(required=False, label="Introduction (optional)")
+    columns = blocks.ListBlock(ColumnBlock())
     testimonial = SnippetChooserBlock(
         "core.Testimonial",
         required=False,
-        help_text="Optional quote card under the cards. Uses the testimonial’s short quote if it has one.",
+        help_text="Optional quote card under the columns. Uses the testimonial’s short quote if it has one.",
     )
 
     class Meta:
         icon = "table"
-        label = "Coloured cards"
-        template = "blocks/sections/cards.html"
+        label = "Columns"
+        group = "Text and lists"
+        description = "Short points side by side, each with a title, text, and an optional picture, link and card colour."
+        template = "blocks/sections/columns.html"
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        context["as_cards"] = any(column.get("colour") for column in value["columns"])
+        return context
+
+
+class IconItemBlock(blocks.StructBlock):
+    icon = SnippetChooserBlock(
+        "pages.Icon",
+        help_text="Choose from the icon library, or search the Noun Project in the chooser to add a new icon.",
+    )
+    title = blocks.CharBlock()
+    text = inline_text()
+
+    class Meta:
+        icon = "pick"
+        label = "Item"
+        label_format = "{title}"
+
+
+class IconGridBlock(SectionBlock):
+    lead = inline_text(required=False, label="Introduction (optional)")
+    items = blocks.ListBlock(IconItemBlock())
+    footnote = inline_text(required=False, label="Text under the grid (optional)")
+    columns = blocks.ChoiceBlock(
+        choices=[("3", "Three columns (short text)"), ("2", "Two columns (longer text)")],
+        default="3",
+        help_text="On wide screens. Phones always show one column.",
+    )
+
+    class Meta:
+        icon = "pick"
+        label = "Icon grid"
+        settings = ("anchor", "background", "columns")
+        group = "Text and lists"
+        description = "Short items, each with an icon, a title and text, in two or three columns."
+        template = "blocks/sections/icon_grid.html"
+
+
+class ChecklistBlock(SectionBlock):
+    """A list beside one of the site's piggy illustrations."""
+
+    lead = inline_text(required=False, label="Introduction (optional)")
+    items = blocks.ListBlock(
+        inline_text(label="Item"),
+        help_text="Put the first few words in bold to give an item a title, e.g. “Shopify Catalog eligibility: …”.",
+    )
+    button = OptionalLinkBlock(label="Button (optional)")
+    illustration = blocks.ChoiceBlock(choices=ILLUSTRATIONS, default="detective")
+    illustration_side = blocks.ChoiceBlock(
+        choices=[("left", "Left"), ("right", "Right")],
+        default="left",
+        help_text="On wide screens. On phones the illustration sits under the heading.",
+    )
+
+    class Meta:
+        icon = "list-ul"
+        label = "Checklist with illustration"
+        group = "Text and lists"
+        description = "A list of points beside a piggy illustration (detective, champion or laptop)."
+        template = "blocks/sections/checklist.html"
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        context["illustration"] = illustration(value["illustration"])
+        return context
+
+
+class IllustratedPointBlock(blocks.StructBlock):
+    title = blocks.CharBlock()
+    text = prose_text()
+    image = ImageBlock(
+        label_format="",
+        label="Screenshot",
+        help_text="Shown in a browser frame next to the text. About 1200×750 pixels works best.",
+    )
+    address = blocks.CharBlock(required=False, label="Address shown in the browser frame", help_text="E.g. yourname.com/gigs")
+
+    class Meta:
+        icon = "image"
+        label = "Point"
+        label_format = "{title}"
+
+
+class IllustratedPointsBlock(SectionBlock):
+    lead = inline_text(required=False, label="Introduction (optional)")
+    points = blocks.ListBlock(IllustratedPointBlock())
+
+    class Meta:
+        icon = "image"
+        label = "Points with screenshots"
+        group = "Text and lists"
+        description = "Short points, each with a screenshot in a browser frame, on alternating sides."
+        template = "blocks/sections/illustrated_points.html"
+
+
+class StepBlock(blocks.StructBlock):
+    title = blocks.CharBlock()
+    text = inline_text()
+
+    class Meta:
+        icon = "list-ol"
+        label = "Step"
+        label_format = "{title}"
+
+
+class StepsBlock(SectionBlock):
+    lead = inline_text(required=False, label="Introduction (optional)")
+    steps = blocks.ListBlock(StepBlock())
+    extra_title = blocks.CharBlock(
+        required=False,
+        label="Optional extra step: title",
+        help_text="A separate, unnumbered step below the others, labelled “Optional extra”, e.g. Hosting and launch.",
+    )
+    extra_text = inline_text(required=False, label="Optional extra step: text")
+
+    class Meta:
+        icon = "list-ol"
+        label = "Numbered steps"
+        group = "Text and lists"
+        description = "A process, numbered automatically, with an optional unnumbered extra step."
+        template = "blocks/sections/steps.html"
+
+
+class TimelineStepBlock(blocks.StructBlock):
+    when = blocks.CharBlock()
+    what = inline_text()
+
+    class Meta:
+        icon = "date"
+        label = "Date"
+        label_format = "{when}"
+
+
+class TimelineBlock(SectionBlock):
+    lead = inline_text(required=False, label="Introduction (optional)")
+    timeline = blocks.ListBlock(TimelineStepBlock())
+    panel_heading = blocks.CharBlock(label="Checklist panel heading")
+    panel_items = blocks.ListBlock(inline_text(label="Item"), label="Checklist")
+    panel_button = LinkBlock(label="Checklist panel button")
+    panel_button_package = blocks.CharBlock(
+        required=False,
+        label="Package the panel button preselects",
+        help_text="solo, fringe, show or venue: selects Performer, Performer, Showrunner or Venue owner in the quote form. Optional.",
+    )
+    footnote = inline_text(required=False, label="Text under the timeline (optional)")
+
+    class Meta:
+        icon = "date"
+        label = "Timeline with checklist"
+        group = "Text and lists"
+        description = "A dated timeline next to a checklist panel with a button."
+        template = "blocks/sections/timeline.html"
+
+
+# Proof ---------------------------------------------------------------------------------------------------------------
 
 
 class CaseStudiesBlock(SectionBlock):
@@ -316,80 +519,32 @@ class CaseStudiesBlock(SectionBlock):
         required=False,
         help_text="Optional quote card under the case studies. Uses the testimonial’s short quote if it has one.",
     )
-    footnote = blocks.TextBlock(required=False, label="Text under the case studies (optional)", help_text=FORMAT_HELP)
+    footnote = inline_text(required=False, label="Text under the case studies (optional)")
 
     class Meta:
         icon = "doc-full-inverse"
         label = "Case studies"
+        group = "Proof"
+        description = "Client projects from Snippets → Case studies, with an optional testimonial underneath."
         template = "blocks/sections/case_studies.html"
 
 
-class ColumnBlock(blocks.StructBlock):
-    image = ImageBlock(
-        required=False,
-        label="Picture (optional)",
-        help_text="Shown above the title. A 3:2 picture (e.g. 1200×800) works best; use the same shape for every column.",
+class TestimonialsBlock(SectionBlock):
+    lead = inline_text(required=False, label="Introduction (optional)")
+    testimonials = blocks.ListBlock(
+        SnippetChooserBlock("core.Testimonial", label="Testimonial"),
+        help_text="Choose from Snippets → Testimonials.",
     )
-    title = blocks.CharBlock()
-    text = blocks.TextBlock(help_text=FORMAT_HELP)
-    link = OptionalLinkBlock()
-
-
-class ColumnsBlock(SectionBlock):
-    columns = blocks.ListBlock(ColumnBlock())
 
     class Meta:
-        icon = "list-ul"
-        label = "Columns"
-        template = "blocks/sections/columns.html"
+        icon = "openquote"
+        label = "Testimonials"
+        group = "Proof"
+        description = "Quotes from Snippets → Testimonials, side by side (a swipeable row on phones)."
+        template = "blocks/sections/testimonials.html"
 
 
-class TimelineStepBlock(blocks.StructBlock):
-    when = blocks.CharBlock()
-    what = blocks.TextBlock(help_text=FORMAT_HELP)
-
-
-class TimelineBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    timeline = blocks.ListBlock(TimelineStepBlock())
-    panel_heading = blocks.CharBlock(label="Checklist panel heading")
-    panel_items = blocks.ListBlock(blocks.CharBlock(label="Item", help_text=FORMAT_HELP), label="Checklist")
-    panel_button = LinkBlock(label="Checklist panel button")
-    panel_button_package = blocks.CharBlock(
-        required=False,
-        label="Package the panel button preselects",
-        help_text=(
-            "solo, fringe, show or venue: selects Performer, Performer, Showrunner or Venue owner in the quote form. "
-            "Optional."
-        ),
-    )
-    footnote = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-
-    class Meta:
-        icon = "date"
-        label = "Timeline with checklist"
-        template = "blocks/sections/timeline.html"
-
-
-class StepBlock(blocks.StructBlock):
-    title = blocks.CharBlock()
-    text = blocks.TextBlock(help_text=FORMAT_HELP)
-
-
-class StepsBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    steps = blocks.ListBlock(StepBlock())
-    extra_title = blocks.CharBlock(
-        required=False,
-        label="Optional extra step: title",
-        help_text="A separate, unnumbered step below the others, labelled “Optional extra”, e.g. Hosting and launch.",
-    )
-    extra_text = blocks.TextBlock(required=False, label="Optional extra step: text", help_text=FORMAT_HELP)
-
-    class Meta:
-        icon = "list-ol"
-        label = "Numbered steps"
-        template = "blocks/sections/steps.html"
+# Pricing and questions -----------------------------------------------------------------------------------------------
 
 
 class PackageChoiceBlock(blocks.StructBlock):
@@ -404,11 +559,12 @@ class PackageChoiceBlock(blocks.StructBlock):
     class Meta:
         icon = "tag"
         label = "Package"
+        label_format = "{package}"
 
 
 class PackagesBlock(SectionBlock):
     lead = blocks.RichTextBlock(
-        features=["bold", "italic", "link"],
+        features=PROSE,
         required=False,
         label="Introduction (optional)",
         help_text="With a single package, it sits beside the card; with several, above them.",
@@ -417,27 +573,32 @@ class PackagesBlock(SectionBlock):
         PackageChoiceBlock(),
         help_text="Choose from Snippets → Packages. Edit a package there to change it on every page.",
     )
+    fine_print = inline_text(required=False, label="Small print (optional)")
     show_pounds = blocks.BooleanBlock(
         required=False,
         default=True,
         label="Show approximate prices in pounds",
         help_text="Next to euro prices, using the rate in Site settings.",
     )
-    fine_print = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
 
     class Meta:
         icon = "tag"
         label = "Packages and prices"
+        group = "Pricing and questions"
+        description = "Pricing cards from Snippets → Packages; mark one as featured and give it a badge."
         template = "blocks/sections/packages.html"
 
 
 class QuestionBlock(blocks.StructBlock):
     question = blocks.CharBlock()
-    answer = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph. " + FORMAT_HELP)
+    answer = prose_text()
+
+    class Meta:
+        label_format = "{question}"
 
 
 class FaqBlock(SectionBlock):
-    lead = blocks.RichTextBlock(features=["link"], required=False)
+    lead = inline_text(required=False, label="Introduction (optional)")
     questions = blocks.StreamBlock(
         [
             ("question", SnippetChooserBlock("pages.Question", label="Shared question", icon="help")),
@@ -452,153 +613,45 @@ class FaqBlock(SectionBlock):
     class Meta:
         icon = "help"
         label = "Questions (FAQ)"
+        group = "Pricing and questions"
+        description = "Expandable questions: shared ones from Snippets → Questions, or one-off questions."
         template = "blocks/sections/faq.html"
 
 
-class IllustratedPointBlock(blocks.StructBlock):
-    title = blocks.CharBlock()
-    text = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph. " + FORMAT_HELP)
-    image = ImageBlock(
-        label="Screenshot",
-        help_text="Shown in a browser frame next to the text. About 1200×750 pixels works best.",
-    )
-    address = blocks.CharBlock(required=False, label="Address shown in the browser frame", help_text="E.g. yourname.com/gigs")
-
-    class Meta:
-        icon = "image"
-        label = "Point"
+# Forms ---------------------------------------------------------------------------------------------------------------
 
 
-class IllustratedPointsBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    points = blocks.ListBlock(IllustratedPointBlock())
+def form_context(context, value):
+    """Template context for a Form section: the chosen Form snippet laid out in steps (leads/rendering.py)."""
+    from leads.rendering import steps
 
-    class Meta:
-        icon = "image"
-        label = "Points with screenshots"
-        template = "blocks/sections/illustrated_points.html"
-
-
-class IconItemBlock(blocks.StructBlock):
-    icon = blocks.ChoiceBlock(choices=ICON_CHOICES)
-    title = blocks.CharBlock()
-    text = blocks.RichTextBlock(features=["bold", "italic", "link"])
-
-    class Meta:
-        icon = "pick"
-        label = "Item"
-
-
-class IconGridBlock(SectionBlock):
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    columns = blocks.ChoiceBlock(
-        choices=[("3", "Three columns (short text)"), ("2", "Two columns (longer text)")],
-        default="3",
-        help_text="On wide screens. Phones always show one column.",
-    )
-    items = blocks.ListBlock(IconItemBlock())
-    footnote = blocks.RichTextBlock(features=["bold", "italic", "link"], required=False, label="Text under the grid")
-
-    class Meta:
-        icon = "pick"
-        label = "Icon grid"
-        template = "blocks/sections/icon_grid.html"
-
-
-class TextSectionBlock(SectionBlock):
-    body = blocks.RichTextBlock(features=["h3", "bold", "italic", "link", "ol", "ul"])
-    image = ImageBlock(
-        required=False,
-        label="Photo (optional)",
-        help_text="Shown beside the text on wide screens, under it on phones. PNGs with transparency work too.",
-    )
-
-    class Meta:
-        icon = "pilcrow"
-        label = "Text"
-        template = "blocks/sections/text.html"
-
-
-class ReportRowBlock(blocks.StructBlock):
-    STATUSES = [("ok", "✓ Done (teal)"), ("warn", "! Needs work (coral)"), ("todo", "○ Not started (grey)")]
-
-    label = blocks.CharBlock(help_text="E.g. Shopify Catalog eligibility")
-    status = blocks.ChoiceBlock(choices=STATUSES, default="ok")
-    status_text = blocks.CharBlock(help_text="E.g. Eligible, Needs work, Not started")
-
-    class Meta:
-        icon = "list-ul"
-        label = "Row"
-
-
-class ReportHeroBlock(blocks.StructBlock):
-    """A light hero with a sample report card beside the heading (the agent readiness page)."""
-
-    heading = blocks.CharBlock(help_text=HEADING_HELP)
-    lead = blocks.TextBlock(help_text=FORMAT_HELP)
-    primary_button = LinkBlock(label="Main button")
-    secondary_button = OptionalLinkBlock(label="Second button (optional)")
-    proof = blocks.CharBlock(required=False, label="Small print under the buttons", help_text=FORMAT_HELP)
-    report_title = blocks.CharBlock(default="Agent readiness report", label="Report title")
-    report_subtitle = blocks.CharBlock(required=False, label="Report subtitle", help_text="E.g. yourstore.com · Example")
-    rows = blocks.ListBlock(ReportRowBlock(), label="Report rows")
-    caption = blocks.CharBlock(
-        required=False, help_text="Under the report, e.g. what the report’s summary looks like. " + FORMAT_HELP
-    )
-
-    class Meta:
-        icon = "list-ul"
-        label = "Hero with sample report"
-        template = "blocks/sections/report_hero.html"
-
-
-class ChecklistItemBlock(blocks.StructBlock):
-    title = blocks.CharBlock(help_text="Shown in bold, e.g. Shopify Catalog eligibility")
-    text = blocks.CharBlock(required=False, help_text="Follows the title on the same line. " + FORMAT_HELP)
-
-    class Meta:
-        icon = "tick"
-        label = "Item"
-
-
-class IllustratedChecklistBlock(SectionBlock):
-    """A checklist beside one of the site's piggy illustrations."""
-
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    illustration = blocks.ChoiceBlock(choices=FeatureRowBlock.ILLUSTRATIONS, default="detective")
-    items = blocks.ListBlock(ChecklistItemBlock())
-
-    class Meta:
-        icon = "tick"
-        label = "Checklist with illustration"
-        template = "blocks/sections/illustrated_checklist.html"
-
-    def get_context(self, value, parent_context=None):
-        context = super().get_context(value, parent_context)
-        name = value["illustration"]
-        width, height = FeatureRowBlock.ILLUSTRATION_SIZES[name]
-        context["illustration"] = {"src": f"img/{name}.png", "width": width, "height": height}
-        return context
+    form = value.get("form")
+    context["form_name"] = form.key if form else ""
+    context["steps"] = steps(form) if form else []
+    return context
 
 
 class FormSectionBlock(SectionBlock):
     """A form chosen from Snippets → Forms. Its fields and error message are the form's; the words around it are the
-    page's. Steps in the form are shown as one list here."""
+    page's. Steps in the form are shown as one list."""
 
+    lead = inline_text(required=False, label="Introduction (optional)")
+    form = SnippetChooserBlock("leads.Form", help_text="Edit its fields under Snippets → Forms.")
+    submit_label = blocks.CharBlock(default="Send", label="Button text")
+    thanks_text = inline_text(label="Thank-you message")
     anchor = anchor_block(default="quote")
     layout = blocks.ChoiceBlock(
         choices=[("beside", "Introduction beside the form"), ("above", "Introduction above the form")],
         default="beside",
         help_text="On wide screens. Phones always show the introduction first.",
     )
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    form = SnippetChooserBlock("leads.Form", help_text="Edit its fields under Snippets → Forms.")
-    submit_label = blocks.CharBlock(default="Send", label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
 
     class Meta:
         icon = "form"
         label = "Form"
+        settings = ("anchor", "background", "layout")
+        group = "Forms"
+        description = "A form from Snippets → Forms, with an introduction beside it or above it."
         template = "blocks/sections/form.html"
 
     def get_context(self, value, parent_context=None):
@@ -606,24 +659,23 @@ class FormSectionBlock(SectionBlock):
 
 
 SHAREABLE_BLOCKS = [
-    ("screenshot_hero", ScreenshotHeroBlock()),
-    ("cards", CardsBlock()),
-    ("columns", ColumnsBlock()),
-    ("timeline", TimelineBlock()),
-    ("steps", StepsBlock()),
-    ("packages", PackagesBlock()),
-    ("case_studies", CaseStudiesBlock()),
-    ("faq", FaqBlock()),
+    ("hero", HeroBlock()),
     ("text", TextSectionBlock()),
-    ("illustrated_points", IllustratedPointsBlock()),
+    ("columns", ColumnsBlock()),
     ("icon_grid", IconGridBlock()),
-    ("report_hero", ReportHeroBlock()),
-    ("illustrated_checklist", IllustratedChecklistBlock()),
+    ("checklist", ChecklistBlock()),
+    ("illustrated_points", IllustratedPointsBlock()),
+    ("steps", StepsBlock()),
+    ("timeline", TimelineBlock()),
+    ("case_studies", CaseStudiesBlock()),
+    ("testimonials", TestimonialsBlock()),
+    ("packages", PackagesBlock()),
+    ("faq", FaqBlock()),
     ("form", FormSectionBlock()),
 ]
 
 
-# Landing page sections: every section type, plus a Shared section (which holds one of the others)
+# Every page's sections: every section type, plus a Shared section (which holds one of the others)
 SECTION_BLOCKS = SHAREABLE_BLOCKS + [
     (
         "shared_section",
@@ -631,6 +683,8 @@ SECTION_BLOCKS = SHAREABLE_BLOCKS + [
             "pages.SharedSection",
             icon="snippet",
             label="Shared section",
+            group="Shared",
+            description="A section written once under Snippets → Shared sections and placed on several pages.",
             template="blocks/sections/shared_section.html",
             help_text="A section written once under Snippets → Shared sections and used on several pages.",
         ),

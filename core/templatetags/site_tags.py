@@ -56,11 +56,9 @@ def without_final_full_stop(text):
 
 
 @register.simple_tag
-def icon(name):
-    """An Icon grid icon (pages/icons.py) as inline SVG."""
-    from pages.icons import icon_svg
-
-    return icon_svg(name)
+def icon(icon):
+    """An Icon grid icon (an Icon from the icon library) as inline SVG, or nothing if it has been deleted."""
+    return icon.html() if icon is not None else ""
 
 
 @register.simple_tag(takes_context=True)
@@ -69,40 +67,3 @@ def about_pounds(context, package):
     settings = context.get("settings")
     rate = settings["core"]["SiteSettings"].pounds_per_euro if settings else None
     return package.approximate_pounds(rate) or ""
-
-
-EMPHASIS = re.compile(r"\*([^*]+)\*")
-
-
-@register.filter
-def emphasis(text):
-    """A plain-text heading with *starred words* in extra bold: "*What agents need* from your store".
-
-    The light landing page design sets headings in the regular weight with the key words in bold, like the home page.
-    The text is escaped first, so a heading can't carry other HTML.
-    """
-    from django.utils.html import escape
-
-    return mark_safe(EMPHASIS.sub(r"<b>\1</b>", escape(str(text or ""))))  # noqa: S308  (escaped above)
-
-
-@register.filter
-def markup(text):
-    """A plain-text field with *bold*, _italic_ and [links](https://…) (pages/markup.py), e.g. a lead or caption."""
-    from pages.markup import inline
-
-    return inline(text)
-
-
-@register.filter
-def markup_paragraphs(text):
-    """Like |markup, for text with paragraphs: a blank line starts a new <p> (as |linebreaks does)."""
-    from pages.markup import paragraphs
-
-    return paragraphs(text)
-
-
-@register.filter
-def without_emphasis(text):
-    """The heading's text without the asterisks, for places that show plain text (e.g. aria labels)."""
-    return EMPHASIS.sub(r"\1", str(text or ""))
