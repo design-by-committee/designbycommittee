@@ -84,7 +84,6 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 | Centred button | A single call-to-action button |
 | Testimonial carousel | Pick testimonials to show (a slider on phones) |
 | Form | A form from **Snippets → Forms** (see Forms below). A form with Steps shows one step at a time |
-| Landing page assessment form | The original two-step form, written in code. Being replaced by a Form section |
 
 **Landing pages** (sections design, e.g. /comedy/):
 
@@ -100,13 +99,11 @@ General → Pounds per euro**. Change the rate there and every page follows; lea
 | Questions (FAQ) | Expandable questions: **shared questions** from **Snippets → Questions**, or **one-off questions** written on the page |
 | Shared section | Any section written once under **Snippets → Shared sections** and placed on several pages |
 | Form | A form from **Snippets → Forms** (see Forms below), with the introduction beside it or above it |
-| Quote request form | The original comedy enquiry form, written in code. Being replaced by a Form section |
 | Text | Free text with headings, lists and links, and an optional photo beside it (e.g. the comedy page's About section) |
 | Icon grid | Short items, each with an icon, a title and text (bold and links allowed), in two or three columns, with optional text under the grid |
 | Points with screenshots | Short points, each with a screenshot in a browser frame, alternating sides (e.g. the guide's “The essentials”) |
 | Hero with sample report | Heading, intro, two buttons and a sample report card (rows with a status: done, needs work, not started), for the Shopify AI agents page |
 | Checklist with illustration | A list of bold titles with text, beside a piggy illustration (detective, champion or laptop) |
-| Agent readiness audit form, Accessibility audit form, Shopify landing page enquiry form | The original Shopify forms, written in code. Being replaced by Form sections |
 
 Each landing page section can have a **Light**, **Paper**, **Light blue**, **Light pink** or **Dark** background.
 
@@ -160,7 +157,7 @@ form (heading, introduction, button text and thank-you message) belong to the se
 
 A form has:
 
-- **Name:** shown in **Leads** and in the notification email's subject (“New comedy enquiry from …”).
+- **Name:** shown in **Leads** and in the notification email's subject (“New lead: Comedy enquiry from …”).
 - **Form ID:** used in the page's HTML and to group leads, e.g. `comedy-enquiry`. Leave it alone once the form is in
   use: earlier leads keep the ID they were sent with.
 - **Fields**, in order. Each has a label, a **Field ID** (the name its answer is stored under; leave it empty and one

@@ -31,6 +31,13 @@ def block(block_type, value):
     return {"type": block_type, "value": value, "id": str(uuid.uuid4())}
 
 
+def form_id(key):
+    """The id of a Form snippet (created by the leads.0006 data migration)."""
+    from leads.models import Form
+
+    return Form.objects.get(key=key).pk
+
+
 def rich(html):
     return f"<p>{html}</p>"
 
@@ -176,8 +183,11 @@ def home_page_content(testimonials):
             block("testimonials", {
                 "testimonials": [testimonials[key].pk for key in ("old_santa_fe", "fallout", "madhouse")],
             }),
-            block("assessment_form", {
+            block("form", {
                 "anchor": "contact",
+                "form": form_id("landing-page-assessment"),
+                "submit_label": "Send My Request",
+                "done_title": "Appointment Confirmed",
                 "heading": rich('Get a <span class="text-extrabold">Free Landing Page Assessment</span>'),
                 "lead": rich(
                     'Schedule a quick call to <span class="text-bold">uncover obstacles you never knew existed '
@@ -464,9 +474,11 @@ def comedy_page_content(images, testimonials, packages):
                     )},
                 ],
             }),
-            block("enquiry_form", {
+            block("form", {
                 "anchor": "quote",
                 "background": "dark",
+                "layout": "beside",
+                "form": form_id("comedy-enquiry"),
                 "heading": "Get a quote",
                 "lead": (
                     "Tell us a little about your show or venue. We’ll reply within one working day with a fixed quote "

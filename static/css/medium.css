@@ -209,7 +209,6 @@ main .moped {
 }
 
 /** form **/
-#errorMessage,
 .form__error {
   font-size: 1.125rem;
 }
@@ -239,27 +238,6 @@ label, input, .form__wrapper p, textarea {
   padding: 2em 6em;
 }
 
-input.col-2 {
-  width: calc(48% - 4px);
-  display: inline-block;
-}
-
-.col-2:first-of-type, 
-input#date {
-  margin: 0 4% 0 0;
-}
-
-input#date,
-input#time {
-  min-width: calc(48% - 4px);
-}
-
-input#date,
-input#time {
-  display: inline-block;
-  width: auto;
-}
-
 .step {
   flex: 1;
 }
@@ -283,7 +261,6 @@ input#time {
   top: -8px;
 }
 
-.step__three h3.text-bold,
 .step__done h3.text-bold {
   margin-top: 1em;
   font-size: calc(2.75rem + 0.25vw);
@@ -298,7 +275,6 @@ input#time {
   display: inline;
 }
 
-.step__three p,
 .step__done p {
   margin-top: 3em;
 }
