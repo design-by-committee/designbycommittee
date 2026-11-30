@@ -230,10 +230,6 @@ li {
   text-align: left;
 }
 
-#contact .lead {
-  text-align: center;
-}
-
 .hidden-xs,
 .hidden {
   display: none;
@@ -383,11 +379,6 @@ header {
 
 .g__c10 {
   padding-top: 2em;
-}
-
-#grow,
-.committed {
-  padding-top: 3em;
 }
 
 .moped {

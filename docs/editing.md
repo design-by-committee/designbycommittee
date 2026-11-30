@@ -100,6 +100,10 @@ when you point at it.
 **Pale blue** `#f4f8fd`, **Pale pink** `#fff7f7` and **Charcoal** `#17191b` (with white text). Card colours are
 **Pink** `#ffb3b9`, **Turquoise** `#00bcb8` and **Blue** `#c1d4ee`. They're fixed so text stays readable on them.
 
+Sections next to each other with the **same background** read as one section: the background runs on without a
+break and the space between them closes up. Use it to group a heading section with the sections under it, e.g. the
+home page's “Custom Landing Page Designs to Grow Your Business” and its three illustrated points, all Pale blue.
+
 ### Light and dark design
 
 A page's **Design** field (at the top of the Content tab) picks its look: **Light** (white header, headings in the

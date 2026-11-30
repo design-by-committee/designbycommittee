@@ -217,10 +217,6 @@ label, input, .form__wrapper p, textarea {
   line-height: 1.3;
 }
 
-#contact {
-  margin-top: 2em;
-}
-
 .form {
   display: block;
   margin-left: auto;
