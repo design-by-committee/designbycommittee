@@ -30,6 +30,19 @@ class PageCacheHeaderTests(SiteTestCase):
         self.assertIn("default-src 'self'", self.client.get("/comedy/")["Content-Security-Policy"])
         self.assertFalse(self.client.get("/admin/login/").has_header("Content-Security-Policy"))
 
+    def test_previews_can_be_framed_by_the_admin_but_pages_cannot(self):
+        # Wagtail's preview panel shows the page in an iframe on the admin page. The preview is a pretend request for
+        # the page's public address, so it gets the pages' CSP: frame-ancestors must allow this site there.
+        from django.test import RequestFactory
+
+        request = RequestFactory().get(f"/admin/pages/{self.comedy.pk}/edit/preview/")
+        request.user = get_user_model().objects.create_superuser("previewer", "p@example.com", "x")
+        preview = self.comedy.make_preview_request(request, preview_mode="")
+        self.assertIn("frame-ancestors 'self'", preview["Content-Security-Policy"])
+        self.assertIn("default-src 'self'", preview["Content-Security-Policy"])  # the rest of the policy still applies
+
+        self.assertIn("frame-ancestors 'none'", self.client.get("/comedy/")["Content-Security-Policy"])
+
     def test_pages_have_no_csrf_token(self):
         self.assertNotContains(self.client.get("/comedy/"), "csrfmiddlewaretoken")
 

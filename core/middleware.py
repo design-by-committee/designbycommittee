@@ -1,3 +1,5 @@
+import re
+
 from django.http import HttpResponse
 
 
@@ -39,12 +41,19 @@ class PrivateByDefaultMiddleware:
         return response
 
 
+FRAME_ANCESTORS = re.compile(r"frame-ancestors [^;]*")
+
+
 class SecurityHeadersMiddleware:
     """Add Content-Security-Policy and Permissions-Policy, which Django's SecurityMiddleware doesn't set.
 
     The policies live in settings (CONTENT_SECURITY_POLICY, PERMISSIONS_POLICY). The admin gets no CSP, because
     Wagtail's admin uses inline scripts and styles; X-Frame-Options and the rest still apply there. A response that
     sets its own CSP keeps it: uploaded media (core/views.py) and Wagtail's document downloads use a stricter one.
+
+    Previews are the exception to frame-ancestors 'none'. Wagtail renders a preview by sending a pretend request for
+    the page's public address (/comedy/) through this middleware, and the editor shows the result in an iframe on
+    the admin page. A preview may be framed by this site ('self'); public pages still can't be framed at all.
     """
 
     def __init__(self, get_response):
@@ -56,6 +65,8 @@ class SecurityHeadersMiddleware:
         response = self.get_response(request)
         csp = getattr(settings, "CONTENT_SECURITY_POLICY", "")
         if csp and not request.path.startswith("/admin/"):
+            if getattr(request, "is_preview", False):
+                csp = FRAME_ANCESTORS.sub("frame-ancestors 'self'", csp)
             response.headers.setdefault("Content-Security-Policy", csp)
         if permissions := getattr(settings, "PERMISSIONS_POLICY", ""):
             response.headers.setdefault("Permissions-Policy", permissions)
