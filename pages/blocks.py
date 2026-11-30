@@ -153,26 +153,6 @@ class TestimonialCarouselBlock(blocks.StructBlock):
         template = "blocks/agency/testimonials.html"
 
 
-class AssessmentFormBlock(blocks.StructBlock):
-    anchor = anchor_block(default="contact")
-    heading = blocks.RichTextBlock(features=EMPHASIS)
-    lead = blocks.RichTextBlock(features=EMPHASIS)
-    thanks_text = blocks.TextBlock(label="Thank-you message")
-
-    class Meta:
-        icon = "form"
-        label = "Landing page assessment form"
-        template = "blocks/agency/assessment_form.html"
-
-    def get_context(self, value, parent_context=None):
-        from leads.forms import ASSESSMENT_INTERESTS, AssessmentForm
-
-        context = super().get_context(value, parent_context)
-        context["form_name"] = AssessmentForm.form_name
-        context["interests"] = ASSESSMENT_INTERESTS
-        return context
-
-
 def form_context(context, value):
     """Template context for a Form section: the chosen Form snippet laid out in steps (leads/rendering.py)."""
     from leads.rendering import steps
@@ -212,7 +192,6 @@ AGENCY_BLOCKS = [
     ("button", CentredButtonBlock()),
     ("testimonials", TestimonialCarouselBlock()),
     ("form", AgencyFormBlock()),
-    ("assessment_form", AssessmentFormBlock()),
 ]
 
 
@@ -476,27 +455,6 @@ class FaqBlock(SectionBlock):
         template = "blocks/sections/faq.html"
 
 
-class EnquiryFormBlock(SectionBlock):
-    anchor = anchor_block(default="quote")
-    background = blocks.ChoiceBlock(choices=BACKGROUNDS, default="dark", required=False)
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    submit_label = blocks.CharBlock(default="Send my enquiry", label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
-
-    class Meta:
-        icon = "form"
-        label = "Quote request form"
-        template = "blocks/sections/enquiry_form.html"
-
-    def get_context(self, value, parent_context=None):
-        from leads import forms
-
-        context = super().get_context(value, parent_context)
-        context["form_name"] = forms.ComedyEnquiryForm.form_name
-        context["client_types"] = forms.CLIENT_TYPES
-        return context
-
-
 class IllustratedPointBlock(blocks.StructBlock):
     title = blocks.CharBlock()
     text = blocks.TextBlock(help_text="Leave a blank line to start a new paragraph. " + FORMAT_HELP)
@@ -623,74 +581,6 @@ class IllustratedChecklistBlock(SectionBlock):
         return context
 
 
-class AuditFormBlock(SectionBlock):
-    """The Agent Readiness Audit request form (leads.forms.AgentAuditForm)."""
-
-    anchor = anchor_block(default="audit")
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    submit_label = blocks.CharBlock(default="Request an audit", label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
-
-    class Meta:
-        icon = "form"
-        label = "Agent readiness audit form"
-        template = "blocks/sections/audit_form.html"
-
-    def get_context(self, value, parent_context=None):
-        from leads import forms
-
-        context = super().get_context(value, parent_context)
-        form = forms.AgentAuditForm
-        context["form_name"] = form.form_name
-        context["product_counts"] = forms.PRODUCT_COUNTS
-        context["countries"] = forms.COUNTRIES
-        context["help_topics"] = forms.HELP_TOPICS
-        return context
-
-
-class LeadFormSectionBlock(SectionBlock):
-    """A Shopify service form (leads.forms.ShopifyLeadFormBase), rendered from the form's own fields."""
-
-    form_class_name = ""  # the form in leads.forms
-
-    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
-    submit_label = blocks.CharBlock(label="Button text")
-    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
-
-    class Meta:
-        icon = "form"
-        template = "blocks/sections/lead_form.html"
-
-    def get_context(self, value, parent_context=None):
-        from leads import forms
-
-        context = super().get_context(value, parent_context)
-        form = getattr(forms, self.form_class_name)(auto_id="lf-%s")
-        context["form"] = form
-        context["form_name"] = form.form_name
-        return context
-
-
-class AccessibilityAuditFormBlock(LeadFormSectionBlock):
-    form_class_name = "AccessibilityAuditForm"
-
-    anchor = anchor_block(default="audit")
-    submit_label = blocks.CharBlock(default="Request an audit", label="Button text")
-
-    class Meta:
-        label = "Accessibility audit form"
-
-
-class LandingPageEnquiryFormBlock(LeadFormSectionBlock):
-    form_class_name = "LandingPageEnquiryForm"
-
-    anchor = anchor_block(default="quote")
-    submit_label = blocks.CharBlock(default="Send my enquiry", label="Button text")
-
-    class Meta:
-        label = "Shopify landing page enquiry form"
-
-
 class FormSectionBlock(SectionBlock):
     """A form chosen from Snippets → Forms. Its fields and error message are the form's; the words around it are the
     page's. Steps in the form are shown as one list here."""
@@ -724,15 +614,11 @@ SHAREABLE_BLOCKS = [
     ("packages", PackagesBlock()),
     ("case_studies", CaseStudiesBlock()),
     ("faq", FaqBlock()),
-    ("enquiry_form", EnquiryFormBlock()),
     ("text", TextSectionBlock()),
     ("illustrated_points", IllustratedPointsBlock()),
     ("icon_grid", IconGridBlock()),
     ("report_hero", ReportHeroBlock()),
     ("illustrated_checklist", IllustratedChecklistBlock()),
-    ("audit_form", AuditFormBlock()),
-    ("accessibility_form", AccessibilityAuditFormBlock()),
-    ("landing_enquiry_form", LandingPageEnquiryFormBlock()),
     ("form", FormSectionBlock()),
 ]
 
@@ -750,12 +636,3 @@ SECTION_BLOCKS = SHAREABLE_BLOCKS + [
         ),
     ),
 ]
-
-# Blocks that contain a lead form, keyed by the form's name (see leads/forms.py)
-FORM_BLOCK_TYPES = {
-    "assessment_form": "landing-page-assessment",
-    "enquiry_form": "comedy-enquiry",
-    "audit_form": "shopify-agent-audit",
-    "accessibility_form": "shopify-accessibility-audit",
-    "landing_enquiry_form": "shopify-landing-page-enquiry",
-}

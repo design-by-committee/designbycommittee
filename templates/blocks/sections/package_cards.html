@@ -12,7 +12,7 @@
           <li>{{ feature }}</li>
         {% endfor %}
       </ul>
-      <a href="{{ item.button_link|default:'#quote' }}" class="btn {% if item.featured %}btn-prim{% else %}btn-outline{% endif %}" data-package="{{ package.code }}"{% with type=package.code|client_type %}{% if type %} data-client-type="{{ type }}"{% endif %}{% endwith %}>{% firstof item.button_text "Choose "|add:package.name %}</a>
+      <a href="{{ item.button_link|default:'#quote' }}" class="btn {% if item.featured %}btn-prim{% else %}btn-outline{% endif %}" data-package="{{ package.code }}">{% firstof item.button_text "Choose "|add:package.name %}</a>
     </article>
   {% endif %}{% endwith %}{% endfor %}
 </div>

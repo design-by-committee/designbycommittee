@@ -11,7 +11,7 @@ from wagtail.snippets.models import register_snippet
 
 from core.cache import cache_privately, cache_publicly, is_public_request
 
-from .blocks import AGENCY_BLOCKS, FORM_BLOCK_TYPES, FORMAT_HELP, SECTION_BLOCKS, SHAREABLE_BLOCKS, LinkBlock
+from .blocks import AGENCY_BLOCKS, FORMAT_HELP, SECTION_BLOCKS, SHAREABLE_BLOCKS, LinkBlock
 
 
 CURRENCY_SYMBOLS = {"EUR": "€", "GBP": "£", "USD": "$"}
@@ -328,15 +328,10 @@ class BasePage(Page):
         return found
 
     def form_classes(self):
-        """The lead forms on this page, as {form ID: form class}: the forms chosen in Form sections (Form snippets),
-        and the original hard-coded forms (leads/forms.py) while pages still use their sections."""
-        from leads.forms import FORMS
-
+        """The lead forms on this page, as {form ID: form class}: the Form snippets chosen in its Form sections."""
         classes = {}
         for block in self.sections():
-            if block.block_type in FORM_BLOCK_TYPES:
-                classes[FORM_BLOCK_TYPES[block.block_type]] = FORMS[FORM_BLOCK_TYPES[block.block_type]]
-            elif block.block_type == "form" and block.value.get("form") is not None:
+            if block.block_type == "form" and block.value.get("form") is not None:
                 form = block.value["form"]
                 classes[form.key] = form.form_class()
         return classes

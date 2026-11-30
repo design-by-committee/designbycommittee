@@ -156,11 +156,14 @@ class RecordTests(SiteTestCase):
 
         from pages.models import SharedSection
 
-        form = {"type": "enquiry_form", "value": {"anchor": "quote", "heading": "Get a quote", "lead": "",
-                "submit_label": "Send", "thanks_text": "Thanks", "background": "dark"}}
+        from leads.models import Form
+
+        form = {"type": "form", "value": {"anchor": "quote", "heading": "Get a quote", "lead": "", "layout": "beside",
+                "form": Form.objects.get(key="comedy-enquiry").pk, "submit_label": "Send", "thanks_text": "Thanks",
+                "background": "dark"}}
         SharedSection.objects.create(name="Quote form", body=json_module.dumps([form]))
         listed = json_module.loads(cms("snippets", "list", "sharedsection"))
-        self.assertEqual(listed[0]["body"][0]["type"], "enquiry_form")
+        self.assertEqual(listed[0]["body"][0]["type"], "form")
 
     def test_redirects(self):
         cms("redirects", "create", "--data", json.dumps({"old_path": "/old-comedy", "redirect_page": self.comedy.pk, "is_permanent": True}), "--apply")

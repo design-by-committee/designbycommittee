@@ -77,7 +77,7 @@ the live database: test them on a copy of real content first.
 | `dbc/urls.py` | `/admin/`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/media/`, then Wagtail pages; `/healthz/` is answered by `core/middleware.py` |
 | `core/` | `SiteSettings` (company, lead email, pound rate, organisation for search engines and AI, footer), `Testimonial` snippet, caching (`cache.py`, `storage.py`, `middleware.py`), robots.txt, llms.txt, media serving, the `cms` and `hash_renditions` commands |
 | `pages/` | `HomePage` (agency design, grid blocks) and `LandingPage` (full-width sections), the `Package`, `CaseStudy`, `Question` and `SharedSection` snippets, blocks (`blocks.py`), price placeholders (`prices.py`), JSON-LD (`structured_data.py`), `cms pages edit` operations (`content_ops.py`), the `import_current_site` command |
-| `leads/` | The `Form` snippet and its field blocks, the original hard-coded forms (`forms.py`), spam checks (`spam.py`), `FormSubmission` (admin: **Leads → Inbox / Spam**), notification emails |
+| `leads/` | The `Form` snippet, its field blocks and the Django forms built from them (`forms.py`), spam checks (`spam.py`), `FormSubmission` (admin: **Leads → Inbox / Spam**), notification emails |
 | `templates/` | `base.html`, page templates, one template per block in `blocks/agency/` (home) and `blocks/sections/` (landing pages) |
 | `static/` | CSS, JS, fonts and images (collected to `staticfiles/` and served by WhiteNoise) |
 | `public/` | Files served at the site root (`/favicon.ico`) |
@@ -91,8 +91,7 @@ the live database: test them on a copy of real content first.
 Forms are **Form** snippets (`leads.models.Form`): their fields are StreamField blocks (`leads/blocks.py`) that
 `leads/forms.py` turns into a Django form, and pages show them in **Form** sections (`pages/blocks.py`,
 `templates/blocks/sections/form.html` and `templates/blocks/agency/form.html`, laid out by `leads/rendering.py` and
-run by `static/js/forms.js`). The original hard-coded forms (`leads/forms.py` `FORMS`) still work while pages move
-to Form sections. Each form posts back to its own page (`BasePage.serve` → `leads/views.py`). Each submission is saved under
+run by `static/js/forms.js`). Each form posts back to its own page (`BasePage.serve` → `leads/views.py`). Each submission is saved under
 **Leads** in the admin and emailed to the address in **Settings → Site settings** (through Resend in production,
 after the visitor's response has been sent).
 

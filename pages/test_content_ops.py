@@ -85,7 +85,7 @@ class PageEditTests(SiteTestCase):
         )
         types = [block.block_type for block in LandingPage.objects.get(slug="comedy").body]
         self.assertEqual(
-            types, ["screenshot_hero", "cards", "columns", "steps", "text", "faq", "packages", "case_studies", "enquiry_form"]
+            types, ["screenshot_hero", "cards", "columns", "steps", "text", "faq", "packages", "case_studies", "form"]
         )
 
     def test_invalid_content_is_rejected(self):

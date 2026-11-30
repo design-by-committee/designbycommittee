@@ -22,7 +22,7 @@
           <li>{{ item|markup }}</li>
         {% endfor %}
       </ul>
-      <a href="{{ value.panel_button.url }}" class="btn btn-prim"{% if value.panel_button_package %} data-package="{{ value.panel_button_package }}"{% with type=value.panel_button_package|client_type %}{% if type %} data-client-type="{{ type }}"{% endif %}{% endwith %}{% endif %}>{{ value.panel_button.text }}</a>
+      <a href="{{ value.panel_button.url }}" class="btn btn-prim"{% if value.panel_button_package %} data-package="{{ value.panel_button_package }}"{% endif %}>{{ value.panel_button.text }}</a>
     </div>
   </div>
 

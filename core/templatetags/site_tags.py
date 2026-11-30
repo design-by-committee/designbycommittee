@@ -30,14 +30,6 @@ def is_anchor(url):
     return str(url or "").startswith("#")
 
 
-@register.filter
-def client_type(package_code):
-    """The quote form's "I’m a…" option for a pricing package code (solo, show, venue), or "" if there's none."""
-    from leads.forms import PACKAGE_CLIENT_TYPES
-
-    return PACKAGE_CLIENT_TYPES.get(package_code, "")
-
-
 @register.simple_tag(takes_context=True)
 def structured_data(context):
     """The page's schema.org JSON-LD (pages/structured_data.py), or nothing on pages without it."""

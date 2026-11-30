@@ -10,9 +10,13 @@ from wagtail.models import Site
 
 from core.models import SiteSettings
 from core.cms import records
-from leads.models import FormSubmission
+from leads.models import Form, FormSubmission
 from leads.spam import RATE_LIMIT, hash_ip
 from pages.tests import SiteTestCase
+
+
+def form_id(key):
+    return Form.objects.get(key=key).pk
 
 # Browsers send Origin with every form POST; the lead forms check it (leads.views.is_same_origin)
 ORIGIN = {"HTTP_ORIGIN": "http://testserver"}
@@ -40,8 +44,10 @@ def weekday_ahead(days):
 ASSESSMENT = {
     "form-name": "landing-page-assessment",
     "url": "https://example.com/landing",
-    "factors": "YES",
-    "ux": "YES",
+    "interests": [
+        "Discover which factors have the most powerful influence on my visitors",
+        "Update my landing page to fix UX issues and increase conversions",
+    ],
     "details": "",
     "first-name": "Sam",
     "last-name": "Visitor",
@@ -75,9 +81,9 @@ class LeadFormTests(SiteTestCase):
         email = mail.outbox[0]
         self.assertEqual(email.to, ["leads@example.com"])
         self.assertEqual(email.reply_to, ["Jo Comic <jo@example.com>"])
-        self.assertEqual(email.subject, "New comedy enquiry from Jo Comic")
+        self.assertEqual(email.subject, "New lead: Comedy enquiry from Jo Comic")
         # One field per paragraph in the email; the admin keeps the compact one-per-line version
-        self.assertIn("Email: jo@example.com\n\nI’m a…: Performer\n\nCurrent website, if any: instagram.com/jocomic", email.body)
+        self.assertIn("Email: jo@example.com\n\nI’m a…: Performer\n\nCurrent website: instagram.com/jocomic", email.body)
         self.assertIn("Email: jo@example.com\nI’m a…: Performer\n", submission.answers)
         self.assertTrue(email.body.startswith("Your name: Jo Comic\n\nEmail:"))
 
@@ -87,11 +93,12 @@ class LeadFormTests(SiteTestCase):
         self.assertEqual(response.json(), {"ok": True})
         submission = FormSubmission.objects.get()
         self.assertEqual(submission.name, "Sam Visitor")
-        self.assertIn("Update my landing page to fix UX issues and increase conversions: Yes", submission.answers)
+        self.assertIn("I want to…: Discover which factors have the most powerful influence on my visitors, Update my landing "
+                      "page to fix UX issues and increase conversions", submission.answers)
         self.assertNotIn("Test a new offer", submission.answers)  # unchecked boxes are left out
 
     def test_assessment_needs_an_interest(self):
-        data = {key: value for key, value in ASSESSMENT.items() if key not in ("factors", "ux")}
+        data = {key: value for key, value in ASSESSMENT.items() if key != "interests"}
         response = self.client.post("/", data, **JSON)
 
         self.assertEqual(response.status_code, 400)
@@ -122,7 +129,7 @@ class LeadFormTests(SiteTestCase):
         self.assertRedirects(response, "/comedy/?sent=comedy-enquiry#comedy-enquiry", fetch_redirect_response=False)
 
         page = self.client.get("/comedy/?sent=comedy-enquiry")
-        self.assertContains(page, '<div class="c-form__thanks" id="enquiryThanks">')  # no longer hidden
+        self.assertContains(page, '<div class="c-form__thanks" data-form-thanks>')  # no longer hidden
 
         response = self.client.post("/comedy/", {**ENQUIRY, "email": ""}, **ORIGIN)
         self.assertRedirects(response, "/comedy/?error=comedy-enquiry#comedy-enquiry", fetch_redirect_response=False)
@@ -212,10 +219,10 @@ class SpamTests(SiteTestCase):
         self.assertFalse(FormSubmission.objects.get().is_spam)
 
     def test_assessment_dates_and_times_the_page_wouldnt_allow(self):
-        self.assertSpam("/", {**ASSESSMENT, "date": "1983-01-02"}, "outside the next two weeks")
+        self.assertSpam("/", {**ASSESSMENT, "date": "1983-01-02"}, "outside the dates the form allows")
         saturday = timezone.localdate() + timedelta(days=(5 - timezone.localdate().weekday()) % 7 or 7)
         self.assertSpam("/", {**ASSESSMENT, "date": saturday.isoformat()}, "weekend")
-        self.assertSpam("/", {**ASSESSMENT, "date": "soon"}, "date isn’t a date")
+        self.assertSpam("/", {**ASSESSMENT, "date": "soon"}, "“Preferred date” isn’t a date")
         self.assertSpam("/", {**ASSESSMENT, "time": "02:41"}, "outside 09:00–18:00")
         self.assertSpam("/", {**ASSESSMENT, "first-name": "pinco_x", "last-name": "Pinco_X"}, "same first and last name")
 
@@ -302,7 +309,7 @@ class BackgroundEmailTests(SiteTestCase):
             started[0].join(5)
 
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].subject, "New comedy enquiry from Jo Comic")
+        self.assertEqual(mail.outbox[0].subject, "New lead: Comedy enquiry from Jo Comic")
         self.assertFalse(started[0].daemon)  # a deploy's shutdown waits for it
 
     def test_a_failed_email_is_logged_and_the_lead_kept(self):
@@ -338,7 +345,9 @@ class AgentAuditFormTests(SiteTestCase):
             "title": "Shopify AI agents",
             "slug": "shopify-ai-agents",
             "design": "light",
-            "body": [{"type": "audit_form", "value": {"heading": "Request an audit", "thanks_text": "Thanks!"}}],
+            "body": [{"type": "form", "value": {
+                "heading": "Request an audit", "thanks_text": "Thanks!", "form": form_id("shopify-agent-audit"),
+            }}],
         }, draft=False, publish=True)
 
     def setUp(self):
@@ -357,7 +366,7 @@ class AgentAuditFormTests(SiteTestCase):
         self.assertIn("Countries you sell to: United States, Canada", submission.answers)
         self.assertIn("I want help with: Structured data", submission.answers)
         self.assertEqual(submission.data["countries"], ["United States", "Canada"])
-        self.assertEqual(mail.outbox[0].subject, "New agent readiness audit request from Sam Shop")
+        self.assertEqual(mail.outbox[0].subject, "New lead: Agent readiness audit from Sam Shop")
 
     def test_store_url_is_required(self):
         response = self.client.post("/shopify-ai-agents/", {**AUDIT, "store": ""}, **JSON)
@@ -402,12 +411,12 @@ class ShopifyServiceFormTests(SiteTestCase):
         super().setUpTestData()
         from core.cms import pages as cms_pages
 
-        for slug, block_type in (("shopify-accessibility", "accessibility_form"), ("shopify-landing-pages", "landing_enquiry_form")):
+        for slug, key in (("shopify-accessibility", "shopify-accessibility-audit"), ("shopify-landing-pages", "shopify-landing-page-enquiry")):
             cms_pages.create("/", "LandingPage", {
                 "title": slug,
                 "slug": slug,
                 "design": "light",
-                "body": [{"type": block_type, "value": {"heading": "Get in touch", "thanks_text": "Thanks!"}}],
+                "body": [{"type": "form", "value": {"heading": "Get in touch", "thanks_text": "Thanks!", "form": form_id(key)}}],
             }, draft=False, publish=True)
 
     def setUp(self):
@@ -424,7 +433,7 @@ class ShopifyServiceFormTests(SiteTestCase):
         self.assertFalse(submission.is_spam)
         self.assertIn("Store URL: example-store.com", submission.answers)
         self.assertIn("I want help with: A full accessibility audit, Colour contrast with our brand colours", submission.answers)
-        self.assertEqual(mail.outbox[0].subject, "New accessibility audit request from Ari Access")
+        self.assertEqual(mail.outbox[0].subject, "New lead: Accessibility audit from Ari Access")
 
     def test_landing_page_enquiry_is_saved_and_emailed(self):
         response = self.client.post("/shopify-landing-pages/", LANDING_ENQUIRY, **JSON)
@@ -435,7 +444,7 @@ class ShopifyServiceFormTests(SiteTestCase):
         self.assertIn("The pages are for: Winback or reactivation emails", submission.answers)
         self.assertIn("First campaign goes out: In 1–3 months", submission.answers)
         self.assertIn("Tell us about the campaign: Three magazines", submission.answers)
-        self.assertEqual(mail.outbox[0].subject, "New landing page enquiry for a Shopify store from Cam Paign")
+        self.assertEqual(mail.outbox[0].subject, "New lead: Shopify landing page enquiry from Cam Paign")
 
     def test_optional_fields_can_be_left_empty(self):
         response = self.client.post(
@@ -458,13 +467,12 @@ class ShopifyServiceFormTests(SiteTestCase):
         html = self.client.get("/shopify-landing-pages/").content.decode()
         self.assertIn('name="form-name" value="shopify-landing-page-enquiry"', html)
         self.assertIn('id="quote"', html)
-        self.assertRegex(html, r'<input type="text" name="store"[^>]*inputmode="url"[^>]*required id="lf-store"')
+        self.assertRegex(html, r'<input type="text" id="shopify-landing-page-enquiry-store" name="store"[^>]*inputmode="url"[^>]*required>')
         self.assertIn('<label class="c-radio"><input type="checkbox" name="campaigns" value="Subscriptions"> Subscriptions</label>', html)
         self.assertIn('<option value="">Choose…</option>', html)
         self.assertIn('<option value="In the next month">In the next month</option>', html)
-        self.assertIn('<textarea name="details" cols="40" rows="4"', html)
+        self.assertIn('<textarea id="shopify-landing-page-enquiry-details" name="details" rows="4">', html)
         self.assertIn('Tell us about the campaign <span class="optional">(optional)</span>', html)
-        self.assertNotIn('name="bot-field" maxlength', html)  # only the template's own honeypot
 
     def test_without_javascript_the_page_shows_the_result(self):
         response = self.client.post("/shopify-accessibility/", {**ACCESSIBILITY, "email": "nope"}, **ORIGIN)

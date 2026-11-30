@@ -8,7 +8,6 @@ from django.utils import timezone
 from wagtail.models import Site
 
 from core.models import SiteSettings
-from leads.forms import FORMS
 from leads.models import Form, FormSubmission
 from pages.tests import SiteTestCase
 
@@ -46,18 +45,20 @@ ENQUIRY = {
 
 
 class OriginalFormsTests(SiteTestCase):
-    """The data migration turns the five hard-coded forms into Form snippets with the same IDs and field names."""
+    """The data migration turned the five hard-coded forms into Form snippets with the same IDs and field names."""
+
+    ORIGINAL_FIELDS = {
+        "landing-page-assessment": {"url", "interests", "details", "first-name", "last-name", "email", "date", "time", "timezone"},
+        "comedy-enquiry": {"name", "email", "client-type", "link", "details"},
+        "shopify-agent-audit": {"name", "email", "store", "products", "countries", "help", "details"},
+        "shopify-accessibility-audit": {"name", "email", "store", "countries", "help", "details"},
+        "shopify-landing-page-enquiry": {"name", "email", "store", "campaigns", "timing", "details"},
+    }
 
     def test_same_ids_and_field_names(self):
-        for key, legacy in FORMS.items():
-            form = Form.objects.get(key=key)
-            names = set(form.form_class().base_fields) - {"bot-field"}
-            legacy_names = set(legacy.base_fields) - {"bot-field"}
-            if key == "landing-page-assessment":
-                # The eight yes/no interests are one Checkboxes field now
-                legacy_names = legacy_names - {"factors", "offer", "ux", "cpa", "mobile", "content", "speed", "ai"}
-                legacy_names |= {"interests"}
-            self.assertEqual(names, legacy_names, key)
+        for key, names in self.ORIGINAL_FIELDS.items():
+            form_class = Form.objects.get(key=key).form_class()
+            self.assertEqual(set(form_class.base_fields) - {"bot-field"}, names, key)
 
     def test_package_codes_pick_the_comedy_options(self):
         radios = next(block for block in Form.objects.get(key="comedy-enquiry").fields if block.block_type == "radios")
@@ -74,7 +75,6 @@ class FormSectionTests(SiteTestCase):
     def setUpTestData(cls):
         super().setUpTestData()
         from core.cms import pages as cms_pages
-        from pages.content_ops import apply_changes
 
         cls.enquiry = Form.objects.get(key="comedy-enquiry")
         cls.assessment = Form.objects.get(key="landing-page-assessment")
@@ -86,15 +86,7 @@ class FormSectionTests(SiteTestCase):
             }}],
         }, draft=False, publish=True)
 
-        apply_changes(cls.home, [
-            {"op": "insert", "type": "form", "value": {
-                "anchor": "contact", "heading": "<p>Book a call</p>", "lead": "<p>Two steps.</p>",
-                "form": cls.assessment.pk, "submit_label": "Send My Request", "done_title": "Appointment Confirmed",
-                "thanks_text": "Talk soon.",
-            }},
-            {"op": "remove", "block": "assessment_form"},
-        ])
-        cls.home.save_revision().publish()
+        # The home page's Form section (import_current_site) chooses the assessment form
 
     def setUp(self):
         settings = SiteSettings.for_site(Site.objects.get(is_default_site=True))
@@ -137,7 +129,7 @@ class FormSectionTests(SiteTestCase):
         self.assertEqual((lead.form_name, lead.name, lead.email, lead.is_spam), ("landing-page-assessment", "Sam Tester", "sam@example.com", False))
         self.assertEqual(lead.data["url"], "https://example.com")
         self.assertIn("I want to…: Test a new offer or price point on my landing page", lead.answers)
-        self.assertEqual(mail.outbox[0].subject, "New landing page assessment from Sam Tester")
+        self.assertEqual(mail.outbox[0].subject, "New lead: Landing page assessment from Sam Tester")
 
     def test_landing_page_submission(self):
         response = self.client.post("/forms/", ENQUIRY, **JSON)
@@ -145,7 +137,7 @@ class FormSectionTests(SiteTestCase):
         lead = FormSubmission.objects.get()
         self.assertEqual(lead.get_form_name_display(), "Comedy enquiry")
         self.assertIn("I’m a…: Performer", lead.answers)
-        self.assertEqual(mail.outbox[0].subject, "New comedy enquiry from Jo Comic")
+        self.assertEqual(mail.outbox[0].subject, "New lead: Comedy enquiry from Jo Comic")
 
     def test_required_fields(self):
         self.assertEqual(self.client.post("/forms/", {**ENQUIRY, "client-type": ""}, **JSON).status_code, 400)

@@ -73,10 +73,12 @@ class RenderTests(SiteTestCase):
 class PricingButtonTests(SiteTestCase):
     def test_pricing_buttons_name_the_quote_form_option_they_select(self):
         response = self.client.get("/comedy/")
+        html = response.content.decode()
         for code, client_type in (("solo", "Performer"), ("show", "Showrunner"), ("venue", "Venue owner")):
-            self.assertContains(response, f'data-package="{code}" data-client-type="{client_type}"')
-            # comedy.js checks the radio with this value
-            self.assertContains(response, f'name="client-type" value="{client_type}"')
+            self.assertIn(f'data-package="{code}"', html)
+            # forms.js checks the radio whose data-packages lists the button's package
+            packages = re.search(rf'name="client-type" value="{client_type}"[^>]* data-packages="([^"]*)"', html).group(1)
+            self.assertIn(code, packages.split())
 
 
 class CardLinkTests(SiteTestCase):
@@ -89,9 +91,7 @@ class CardLinkTests(SiteTestCase):
         )
 
     def test_fringe_package_selects_performer(self):
-        from leads.forms import PACKAGE_CLIENT_TYPES
-
-        self.assertEqual(PACKAGE_CLIENT_TYPES["fringe"], "Performer")
+        self.assertContains(self.client.get("/comedy/"), 'value="Performer" data-packages="solo fringe"')
 
 
 class IllustratedPointsTests(SiteTestCase):
@@ -284,8 +284,9 @@ class PageSpeedTests(SiteTestCase):
 
     def test_assessment_form_uses_native_date_and_time_fields(self):
         response = self.client.get("/")
-        self.assertContains(response, '<input type="date" id="date" name="date" required>')
-        self.assertContains(response, 'type="time" id="time" name="time" min="09:00" max="18:00" required>')  # any minute
+        self.assertContains(response, '<input type="date" id="landing-page-assessment-date" name="date" data-min-days="1" '
+                                      'data-max-days="14" data-weekdays-only="" required>')
+        self.assertContains(response, 'type="time" id="landing-page-assessment-time" name="time" min="09:00" max="18:00" required>')
 
     def test_screenshots_are_responsive_webp(self):
         html = self.client.get("/comedy/").content.decode()
@@ -680,7 +681,7 @@ class SharedComponentTests(SiteTestCase):
         from leads.models import FormSubmission
         from leads.tests import ENQUIRY, JSON
 
-        self.make_shared("enquiry_form")
+        self.make_shared("form")
         self.assertEqual(self.comedy.form_names(), {"comedy-enquiry"})
         with self.settings(LEAD_RATE_LIMIT=100):
             response = self.client.post("/comedy/", ENQUIRY, **JSON)
@@ -738,7 +739,7 @@ class AgentReadinessPageTests(SiteTestCase):
                 "anchor": "check", "heading": "*What we* check", "illustration": "detective",
                 "items": [{"title": "Product data.", "text": "Categories and attributes."}],
             }},
-            {"type": "audit_form", "value": {"heading": "Request an audit", "thanks_text": "Thanks!"}},
+            {"type": "form", "value": {"anchor": "audit", "heading": "Request an audit", "thanks_text": "Thanks!", "form": None}},
         ],
     }
 
@@ -747,7 +748,13 @@ class AgentReadinessPageTests(SiteTestCase):
         super().setUpTestData()
         from core.cms import pages as cms_pages
 
-        cms_pages.create("/", "LandingPage", cls.PAGE, draft=False, publish=True)
+        import copy
+
+        from leads.models import Form
+
+        page = copy.deepcopy(cls.PAGE)
+        page["body"][-1]["value"]["form"] = Form.objects.get(key="shopify-agent-audit").pk
+        cms_pages.create("/", "LandingPage", page, draft=False, publish=True)
 
     def test_light_design(self):
         response = self.client.get("/shopify-ai-agents/")
