@@ -10,6 +10,7 @@ shared sections. Missing fields are tolerated, because old revisions predate som
 The module name starts with an underscore, so Django doesn't load it as a migration.
 """
 
+import json
 import re
 import uuid
 
@@ -93,6 +94,20 @@ def bold_spans(html):
 
 
 # Raw StreamField helpers ---------------------------------------------------------------------------------------------
+
+
+def as_stream(value):
+    """Stream data as a list. Content saved as a JSON string (e.g. through the `cms` command) is stored as a string,
+    sometimes twice encoded, and the blocks in it may be strings too."""
+    while isinstance(value, str):
+        value = json.loads(value) if value.strip() else []
+    blocks = []
+    for block in value or []:
+        while isinstance(block, str):
+            block = json.loads(block)
+        if isinstance(block, dict):
+            blocks.append(block)
+    return blocks
 
 
 def new_id():
@@ -411,7 +426,7 @@ HOME = {
 def convert_landing(stream):
     """A landing page's (or shared section's) blocks in the new library."""
     result = []
-    for block in stream or []:
+    for block in as_stream(stream):
         convert = LANDING.get(block.get("type"))
         if convert is None:  # shared_section, and blocks already converted
             result.append(block)
@@ -428,7 +443,7 @@ def convert_home(stream):
     Centred heading and text before it, which introduced it, as its heading and introduction.
     """
     result = []
-    for block in stream or []:
+    for block in as_stream(stream):
         block_type, value = block.get("type"), block.get("value") or {}
         previous = result[-1] if result else None
         if block_type == "button":
@@ -513,7 +528,8 @@ class ConvertIcons(BaseBlockOperation):
     """Icon grid items: the built-in icon's key ("calendar") becomes the id of that icon in the library."""
 
     def apply(self, block_value):
-        for block in block_value or []:
+        block_value = as_stream(block_value)
+        for block in block_value:
             if block.get("type") != "icon_grid":
                 continue
             for item in block.get("value", {}).get("items", []):
