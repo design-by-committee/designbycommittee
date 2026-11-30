@@ -1703,8 +1703,10 @@
 .c-text--centre {
   text-align: center;
 
-  & h2 {
+  /* .comedy :is(h1, h2, h3) sets headings to the left */
+  .comedy & h2 {
     margin-inline: auto;
+    text-align: center;
   }
 
   & .c-prose {
@@ -1782,4 +1784,9 @@
 
 .c-dark .c-testimonials .c-quote-card {
   color: var(--color-text);
+}
+
+/* medium.css enlarges extra bold words in the old home page's h1; in a section page's headings they keep the size */
+.comedy :is(h1, h2) .text-extrabold {
+  font-size: inherit;
 }
