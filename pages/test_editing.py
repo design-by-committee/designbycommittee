@@ -64,6 +64,15 @@ class ConvertSectionTests(SimpleTestCase):
         self.assertEqual(new[2]["value"]["items"][0]["value"], "<p><b>T.</b> <i>x</i></p>")
         self.assertEqual([block["id"] for block in new], ["h", "c", "k", "s"])  # ids are kept
 
+    def test_content_stored_as_a_json_string(self):
+        """Content saved through the cms command can be stored as a JSON string, even twice encoded."""
+        blocks = [{"type": "steps", "id": "s", "value": {"heading": "How", "steps": [{"title": "One", "text": "x"}]}}]
+        for stored in (json.dumps(blocks), json.dumps(json.dumps(blocks)), [json.dumps(blocks[0])]):
+            new = upgrade.convert_landing(stored)
+            self.assertEqual(new[0]["value"]["heading"], "<p>How</p>")
+        self.assertEqual(upgrade.ConvertIcons().apply(json.dumps([{"type": "icon_grid", "value": {"items": [
+            {"type": "item", "value": {"icon": "qr"}}]}}]))[0]["type"], "icon_grid")
+
     def test_home_sections(self):
         old = [
             {"type": "hero", "value": {"heading": "<p>Hi</p>", "lead": '<p><span class="text-bold">x</span></p>',
