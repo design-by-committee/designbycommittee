@@ -1746,15 +1746,21 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(16rem, 85%);
   gap: 1.25rem;
-  margin-top: 2.5rem;
+  margin-top: 1.5rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 0.5rem;
+  /* the row runs to the screen edges, so cards aren't cut off at the page margin, and has room around the cards for
+     their shadows (a scrolling row clips anything outside it) */
+  margin-inline: calc(-1 * var(--c-gutter));
+  padding: 1rem var(--c-gutter) 2.5rem;
+  scroll-padding-inline: var(--c-gutter);
 
   @media (width >= 56em) {
     grid-auto-flow: row;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
   }
 
   & .c-quote-card {
@@ -1789,4 +1795,10 @@
 /* medium.css enlarges extra bold words in the old home page's h1; in a section page's headings they keep the size */
 .comedy :is(h1, h2) .text-extrabold {
   font-size: inherit;
+}
+
+/** sections next to each other with the same background read as one section (e.g. a heading section and the
+    sections under it): the later ones drop their top padding, so the background runs on without a double gap **/
+:is(.c-paper + .c-paper, .c-tint--blue + .c-tint--blue, .c-tint--pink + .c-tint--pink, .c-dark + .c-dark) {
+  padding-top: 0;
 }
