@@ -173,12 +173,45 @@ class AssessmentFormBlock(blocks.StructBlock):
         return context
 
 
+def form_context(context, value):
+    """Template context for a Form section: the chosen Form snippet laid out in steps (leads/rendering.py)."""
+    from leads.rendering import steps
+
+    form = value.get("form")
+    context["form_name"] = form.key if form else ""
+    context["steps"] = steps(form) if form else []
+    return context
+
+
+class AgencyFormBlock(blocks.StructBlock):
+    """A form chosen from Snippets → Forms, in the home page's design. A form with Steps shows one step at a time."""
+
+    anchor = anchor_block(default="contact")
+    heading = blocks.RichTextBlock(features=EMPHASIS)
+    lead = blocks.RichTextBlock(features=EMPHASIS)
+    form = SnippetChooserBlock("leads.Form", help_text="Edit its fields under Snippets → Forms.")
+    submit_label = blocks.CharBlock(default="Send", label="Button text", help_text="The button that sends the form.")
+    done_title = blocks.CharBlock(
+        default="Done", label="Last step title", help_text="In the step list of a form with steps, e.g. Appointment Confirmed."
+    )
+    thanks_text = blocks.TextBlock(label="Thank-you message")
+
+    class Meta:
+        icon = "form"
+        label = "Form"
+        template = "blocks/agency/form.html"
+
+    def get_context(self, value, parent_context=None):
+        return form_context(super().get_context(value, parent_context), value)
+
+
 AGENCY_BLOCKS = [
     ("hero", AgencyHeroBlock()),
     ("intro", AgencyIntroBlock()),
     ("feature", FeatureRowBlock()),
     ("button", CentredButtonBlock()),
     ("testimonials", TestimonialCarouselBlock()),
+    ("form", AgencyFormBlock()),
     ("assessment_form", AssessmentFormBlock()),
 ]
 
@@ -658,6 +691,30 @@ class LandingPageEnquiryFormBlock(LeadFormSectionBlock):
         label = "Shopify landing page enquiry form"
 
 
+class FormSectionBlock(SectionBlock):
+    """A form chosen from Snippets → Forms. Its fields and error message are the form's; the words around it are the
+    page's. Steps in the form are shown as one list here."""
+
+    anchor = anchor_block(default="quote")
+    layout = blocks.ChoiceBlock(
+        choices=[("beside", "Introduction beside the form"), ("above", "Introduction above the form")],
+        default="beside",
+        help_text="On wide screens. Phones always show the introduction first.",
+    )
+    lead = blocks.TextBlock(required=False, help_text=FORMAT_HELP)
+    form = SnippetChooserBlock("leads.Form", help_text="Edit its fields under Snippets → Forms.")
+    submit_label = blocks.CharBlock(default="Send", label="Button text")
+    thanks_text = blocks.TextBlock(label="Thank-you message", help_text=FORMAT_HELP)
+
+    class Meta:
+        icon = "form"
+        label = "Form"
+        template = "blocks/sections/form.html"
+
+    def get_context(self, value, parent_context=None):
+        return form_context(super().get_context(value, parent_context), value)
+
+
 SHAREABLE_BLOCKS = [
     ("screenshot_hero", ScreenshotHeroBlock()),
     ("cards", CardsBlock()),
@@ -676,6 +733,7 @@ SHAREABLE_BLOCKS = [
     ("audit_form", AuditFormBlock()),
     ("accessibility_form", AccessibilityAuditFormBlock()),
     ("landing_enquiry_form", LandingPageEnquiryFormBlock()),
+    ("form", FormSectionBlock()),
 ]
 
 

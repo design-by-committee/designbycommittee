@@ -1,0 +1,31 @@
+{% comment %}
+  One field of a Form (leads/rendering.py field_context) in the home page design (small.css .form__wrapper).
+  Required checkbox and radio groups are marked data-required-group: forms.js needs one ticked option.
+{% endcomment %}
+{% if field.type == "timezone" %}
+  <input type="hidden" id="{{ field.id }}" name="{{ field.name }}" data-timezone>
+{% elif field.type == "checkboxes" or field.type == "radios" %}
+  <p class="text-bold" id="{{ field.id }}-label">{{ field.label }}{% if not field.required %} <span class="optional">(optional)</span>{% endif %}</p>
+  <div role="group" aria-labelledby="{{ field.id }}-label" class="form__choices form__choices--{{ field.columns }}"{% if field.required %} data-required-group{% endif %}>
+    {% for option in field.options %}
+      <div class="check__wrapper">
+        <input type="{% if field.type == "radios" %}radio{% else %}checkbox{% endif %}" id="{{ field.id }}-{{ forloop.counter }}" name="{{ field.name }}" value="{{ option.label }}"{% if option.checked %} checked{% endif %}{% if option.packages %} data-packages="{{ option.packages }}"{% endif %}>
+        <label for="{{ field.id }}-{{ forloop.counter }}">{{ option.label }}</label>
+      </div>
+    {% endfor %}
+  </div>
+{% elif field.type == "paragraph" %}
+  <label for="{{ field.id }}" class="text-bold">{{ field.label }}{% if not field.required %} <span class="optional">(optional)</span>{% endif %}</label>
+  <textarea id="{{ field.id }}" name="{{ field.name }}" rows="{{ field.rows }}"{% if field.required %} required{% endif %}></textarea>
+{% elif field.type == "dropdown" %}
+  <label for="{{ field.id }}" class="text-bold">{{ field.label }}{% if not field.required %} <span class="optional">(optional)</span>{% endif %}
+    <select id="{{ field.id }}" name="{{ field.name }}"{% if field.required %} required{% endif %}>
+      <option value="">Choose…</option>
+      {% for option in field.options %}<option value="{{ option.label }}">{{ option.label }}</option>{% endfor %}
+    </select>
+  </label>
+{% else %}
+  <label for="{{ field.id }}" class="text-bold">{{ field.label }}{% if not field.required %} <span class="optional">(optional)</span>{% endif %}
+    <input type="{{ field.input_type }}" id="{{ field.id }}" name="{{ field.name }}"{% if field.placeholder %} placeholder="{{ field.placeholder }}"{% endif %}{% for attr, attr_value in field.attrs.items %} {{ attr }}="{{ attr_value }}"{% endfor %}{% if field.required %} required{% endif %}>
+  </label>
+{% endif %}

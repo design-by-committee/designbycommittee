@@ -10,7 +10,6 @@ from django.urls import reverse
 
 from core.models import SiteSettings
 
-from .forms import FORMS
 from .models import FormSubmission
 from .spam import client_ip, hash_ip, spam_reasons
 
@@ -24,14 +23,15 @@ def handle_submission(request, page):
     is redirected back to the page with ?sent=<form-name> (or ?error=<form-name>) so the template can show the result.
     """
     form_name = request.POST.get("form-name", "")
-    if form_name not in FORMS or form_name not in page.form_names():
+    form_class = page.form_classes().get(form_name)
+    if form_class is None:
         return HttpResponseBadRequest("Unknown form")
     if not is_same_origin(request):
         logger.warning("Rejected a %s submission from another site (Origin %r)", form_name, request.headers.get("Origin"))
         return HttpResponseForbidden("Forms can only be sent from this site.")
 
     wants_json = "application/json" in request.headers.get("Accept", "")
-    form = FORMS[form_name](request.POST)
+    form = form_class(request.POST)
 
     # Bots that fill in the hidden honeypot field get the normal success response, but nothing is stored or sent.
     if form.is_spam():

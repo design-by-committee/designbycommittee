@@ -1,11 +1,34 @@
+import django_filters
 from django.utils.functional import cached_property
 from wagtail import hooks
+from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.views.generic import IndexView
 from wagtail.admin.viewsets.base import ViewSetGroup
 from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.permission_policies import ModelPermissionPolicy
 
-from .models import FormSubmission
+from .models import Form, FormSubmission
+
+
+def form_choices():
+    """The Forms (Snippets → Forms), plus any other form IDs earlier leads were sent with."""
+    names = dict(Form.objects.values_list("key", "name"))
+    for key in FormSubmission.objects.values_list("form_name", flat=True).distinct():
+        names.setdefault(key, dict(FormSubmission.FormName.choices).get(key, key))
+    return sorted(names.items(), key=lambda item: item[1].casefold())
+
+
+class LeadFilterSet(WagtailFilterSet):
+    form_name = django_filters.ChoiceFilter(label="Form", choices=form_choices)
+
+    class Meta:
+        model = FormSubmission
+        fields = ["form_name", "handled"]
+
+
+class SpamFilterSet(LeadFilterSet):
+    class Meta(LeadFilterSet.Meta):
+        fields = ["form_name"]
 
 
 class LeadPermissionPolicy(ModelPermissionPolicy):
@@ -40,7 +63,7 @@ class LeadViewSet(ModelViewSet):
     index_view_class = InboxIndexView
 
     list_display = ["name", "email", "get_form_name_display", "page_title", "submitted_at", "handled"]
-    list_filter = ["form_name", "handled"]
+    filterset_class = LeadFilterSet
     search_fields = ["name", "email", "answers"]
     search_backend_name = None  # plain database search, no search index needed
     ordering = ["-submitted_at"]
@@ -66,7 +89,7 @@ class SpamViewSet(LeadViewSet):
     menu_label = "Spam"
     index_view_class = SpamIndexView
     list_display = ["name", "email", "get_form_name_display", "spam_reason", "submitted_at"]
-    list_filter = ["form_name"]
+    filterset_class = SpamFilterSet
     export_filename = "spam"
 
 
