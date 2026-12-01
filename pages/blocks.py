@@ -138,6 +138,10 @@ ILLUSTRATIONS = [
 ILLUSTRATION_SIZES = {"detective": (303, 385), "champion": (385, 391), "laptop": (384, 367)}
 
 
+# The moped piggy is drawn in the hero template (an SVG with spinning wheels), alone or riding a revenue chart
+MOPEDS = ("moped", "moped-chart")
+
+
 def illustration(name):
     width, height = ILLUSTRATION_SIZES.get(name, ILLUSTRATION_SIZES["detective"])
     return {"name": name, "src": f"img/{name}.png", "width": width, "height": height}
@@ -236,7 +240,12 @@ class HeroReportBlock(blocks.StructBlock):
 
 class HeroIllustrationBlock(blocks.StructBlock):
     illustration = blocks.ChoiceBlock(
-        choices=[("moped", "Moped piggy (animated wheels)")] + ILLUSTRATIONS, default="moped"
+        choices=[
+            ("moped", "Moped piggy (animated wheels)"),
+            ("moped-chart", "Moped piggy riding a revenue chart"),
+        ]
+        + ILLUSTRATIONS,
+        default="moped",
     )
 
     class Meta:
@@ -278,7 +287,7 @@ class HeroBlock(blocks.StructBlock):
         context = super().get_context(value, parent_context)
         visual = value["visual"][0] if value.get("visual") else None
         context["visual"] = visual
-        if visual is not None and visual.block_type == "illustration" and visual.value["illustration"] != "moped":
+        if visual is not None and visual.block_type == "illustration" and visual.value["illustration"] not in MOPEDS:
             context["illustration"] = illustration(visual.value["illustration"])
         return context
 
