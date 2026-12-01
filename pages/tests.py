@@ -60,6 +60,18 @@ class RenderTests(SiteTestCase):
         self.assertContains(response, '<body class="comedy c-light">')
         self.assertContains(response, 'class="moped"')
 
+    def test_moped_piggy_riding_a_revenue_chart(self):
+        from pages.content_ops import apply_changes
+
+        apply_changes(self.home, [{"op": "set", "block": "hero", "path": "visual",
+                                   "value": [{"type": "illustration", "value": {"illustration": "moped-chart"}}]}])
+        self.home.save_revision().publish()
+        html = self.client.get("/").content.decode()
+        self.assertIn('<div class="c-hero__art c-hero__art--chart">', html)
+        self.assertIn('<div class="c-chart" aria-hidden="true">', html)  # decorative: no figures to read out
+        self.assertIn('class="moped"', html)
+        self.assertNotIn("style=", html.split('<div class="c-chart"')[1].split("</svg>")[0])  # CSP blocks inline styles
+
     def test_comedy_page(self):
         response = self.client.get("/comedy/")
         self.assertEqual(response.status_code, 200)

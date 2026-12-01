@@ -1,0 +1,30 @@
+{% comment %}
+  A decorative revenue chart for the hero's "Moped piggy riding a revenue chart" illustration: a flat dashed "before"
+  line and a rising coral "after" line. No figures: it's an illustration, so screen readers skip it. Drawn with SVG
+  attributes and comedy.css classes, so it needs no inline styles (the site's CSP blocks them).
+{% endcomment %}
+<div class="c-chart" aria-hidden="true">
+  <p class="c-chart__label">Revenue</p>
+  <svg viewBox="0 0 400 240" preserveAspectRatio="none" focusable="false">
+    <defs>
+      <linearGradient id="c-chart-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#fc5f6b" stop-opacity=".26"/>
+        <stop offset="1" stop-color="#fc5f6b" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="c-chart-line" x1="0" x2="1">
+        <stop offset="0" stop-color="#ffb3b8"/>
+        <stop offset="1" stop-color="#fc5f6b"/>
+      </linearGradient>
+    </defs>
+    <g stroke="#eef0f2" stroke-width="1" vector-effect="non-scaling-stroke">
+      <line x1="0" x2="400" y1="60" y2="60" vector-effect="non-scaling-stroke"/>
+      <line x1="0" x2="400" y1="120" y2="120" vector-effect="non-scaling-stroke"/>
+      <line x1="0" x2="400" y1="180" y2="180" vector-effect="non-scaling-stroke"/>
+    </g>
+    <path d="M0,214 C90,210 180,204 260,196 S360,186 400,182" fill="none" stroke="#00a6a3" stroke-width="3"
+      stroke-dasharray="7 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <path d="M0,226 C70,214 120,196 180,168 S290,90 340,52 S390,18 400,10 L400,240 L0,240 Z" fill="url(#c-chart-fill)"/>
+    <path d="M0,226 C70,214 120,196 180,168 S290,90 340,52 S390,18 400,10" fill="none" stroke="url(#c-chart-line)"
+      stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+</div>

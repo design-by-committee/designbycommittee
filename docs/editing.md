@@ -81,7 +81,7 @@ when you point at it.
 
 | Section | Use it for |
 |---|---|
-| **Hero** | The heading at the top of the page, an introduction, one or two buttons and small print. Beside it (optional): a **screenshot** in a browser frame (with an optional phone screenshot and an “Edit show” or “Add review” editor mockup), a **sample report** (rows marked done, needs work or not started) or an **illustration** (the moped, detective, champion or laptop piggy) |
+| **Hero** | The heading at the top of the page, an introduction, one or two buttons and small print. Beside it (optional): a **screenshot** in a browser frame (with an optional phone screenshot and an “Edit show” or “Add review” editor mockup), a **sample report** (rows marked done, needs work or not started) or an **illustration** (the moped piggy, alone or riding up a revenue chart, or the detective, champion or laptop piggy) |
 | **Text** | Free text with subheadings, lists and links, an optional photo beside it and an optional button. Can be centred (settings) |
 | **Columns** | Short points side by side, each with a title, text, and an optional picture and link. Give the columns a **card colour** to show them as cards with a coloured top edge (e.g. /comedy/'s “Who we build for”). Optional testimonial underneath |
 | **Icon grid** | Short items, each with an icon (see Icons below), a title and text, in two or three columns, with optional text under the grid |

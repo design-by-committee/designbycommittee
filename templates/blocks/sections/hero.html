@@ -117,7 +117,8 @@
       {% if report.caption %}<figcaption class="c-report__caption">{{ report.caption|inline_richtext }}</figcaption>{% endif %}
     </figure>
     {% endwith %}{% elif visual.block_type == "illustration" %}
-    <div class="c-hero__art">
+    <div class="c-hero__art{% if visual.value.illustration == "moped-chart" %} c-hero__art--chart{% endif %}">
+      {% if visual.value.illustration == "moped-chart" %}{% include "includes/revenue_chart.html" %}{% endif %}
       {% if illustration %}
         <img src="{% static illustration.src %}" width="{{ illustration.width }}" height="{{ illustration.height }}" alt="" decoding="async">
       {% else %}
