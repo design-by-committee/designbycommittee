@@ -164,25 +164,22 @@ def save_with_form(form_class, instance, values, *, files=None, form_kwargs=None
     data = {**form_data(drop_streams(form_class(instance=instance, **form_kwargs)))}
     data.update({name: _form_value(value, unbound.fields[name]) for name, value in plain_values.items()})
     data = {name: value for name, value in data.items() if value is not None and value is not False}
-    form = drop_streams(form_class(data=data, files=files or {}, instance=instance, **form_kwargs))
-    if not form.is_valid():
-        raise CmsError(f"Not valid: {json.dumps(form.errors.get_json_data(), ensure_ascii=False)}")
 
+    # StreamField values go on the instance before the form is validated, so the model's own clean() (e.g. a Form
+    # snippet checking it has an Email field) sees them, as it does in the editor
     stream_values = [name for name in streams if name in values]
-    if not stream_values:
-        saved = form.save()
-    else:
-        saved = form.save(commit=False)
     for name in stream_values:
         stream_block = instance._meta.get_field(name).stream_block
         try:
             cleaned = stream_block.clean(stream_block.to_python(values[name] or []))
         except ValidationError as error:
             raise CmsError(f"Not valid: {name}: {'; '.join(error.messages)}") from None
-        setattr(saved, name, cleaned)
-    if stream_values:
-        saved.save()
-        form.save_m2m()
+        setattr(instance, name, cleaned)
+
+    form = drop_streams(form_class(data=data, files=files or {}, instance=instance, **form_kwargs))
+    if not form.is_valid():
+        raise CmsError(f"Not valid: {json.dumps(form.errors.get_json_data(), ensure_ascii=False)}")
+    saved = form.save()
 
     after = {**form_data(drop_streams(form_class(instance=saved, **form_kwargs))), **stream_snapshot(saved)}
     changed = {

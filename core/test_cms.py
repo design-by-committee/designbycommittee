@@ -151,6 +151,18 @@ class RecordTests(SiteTestCase):
         cms("snippets", "create", "package", "--data", json.dumps(data), "--apply")
         self.assertEqual(Package.objects.get(name="Tour").feature_list, ["Tour dates", "Press"])
 
+    def test_a_model_check_sees_stream_field_values(self):
+        # A Form snippet checks its fields include a required Email field; cms must set the fields before that check
+        email = {"type": "email", "value": {"label": "Email", "name": "email", "required": True}}
+        name = {"type": "text", "value": {"label": "Name", "name": "name", "required": True}}
+        data = {"name": "Callback", "key": "callback", "fields": [name, email]}
+        cms("snippets", "create", "form", "--data", json.dumps(data), "--apply")
+        from leads.models import Form
+
+        self.assertEqual([block.block_type for block in Form.objects.get(key="callback").fields], ["text", "email"])
+        with self.assertRaisesMessage(CommandError, "needs a required Email field"):
+            cms("snippets", "create", "form", "--data", json.dumps({**data, "key": "no-email", "fields": [name]}), "--apply")
+
     def test_snippets_with_a_stream_field_print_their_blocks(self):
         import json as json_module
 
